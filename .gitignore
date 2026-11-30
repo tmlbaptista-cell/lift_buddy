@@ -1,0 +1,24 @@
+# Rust
+/target
+**/*.rs.bk
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/jniLibs/
+android/.kotlin/
+*.apk
+*.aab
+
+# Editors / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
