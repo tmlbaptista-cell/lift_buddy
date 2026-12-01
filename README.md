@@ -64,7 +64,7 @@ Optional. Settings → **AI coach**: pick a provider, paste its key, **Use**.
 
 | Provider | Key from | Default model |
 |---|---|---|
-| Gemini (Google) | aistudio.google.com → Get API key (free tier) | `gemini-3.8-flash` |
+| Gemini (Google) | aistudio.google.com → Get API key (free tier) | `gemini-4-hydrogen` |
 | Claude (Anthropic) | console.anthropic.com → API keys | `claude-sonnet-5-5` |
 | ChatGPT (OpenAI) | platform.openai.com → API keys | `gpt-6.2-sol` |
 | Other (OpenAI-compatible) | whatever the server needs (often none) | you type it |
@@ -74,6 +74,14 @@ models on your own computer with Ollama (`http://<pc-ip>:11434/v1`) or LM
 Studio: enter the server address and model name. Each provider keeps its own
 key and model, so you can switch back and forth. The model field can be
 changed any time a provider renames its models.
+
+**Test connection** (Settings, before or after saving) checks everything in
+one go and tells you *where* it fails: settings, key, model, quota/billing,
+request format or network, with the provider's own error text and how long it
+took. It also **lists the models your key can use** (Gemini's useful ones
+first, no embedding or image models); tap one, then Save. Testing never saves
+anything. When the coach hits an error, **Test & fix in Settings** takes you
+straight there.
 
 Then tap **✦ Coach** (on Today, or in the workout header) and pick:
 
@@ -121,7 +129,7 @@ reason and an **Apply** button. **Nothing changes until you tap Apply.**
 Code: `crates/core/src/coach.rs` (prompt, schema, validation; tested) and
 `crates/mobile/src/ai.rs` (the HTTPS call for each provider), exposed as
 `ask_coach`, `apply_suggestion`, `ai_settings`, `ai_settings_for`, `set_ai`,
-`coach_profile`, `set_coach_profile` and `coach_log`.
+`coach_profile`, `set_coach_profile`, `coach_log` and `test_ai`.
 
 ## Myo-reps
 
@@ -316,7 +324,7 @@ Code: `crates/core/src/optimize.rs` (pure Rust, tested), exposed to the app as
 
 ## Status
 
-Tested here: core and mobile crates (61 tests), including the hip-thrust
+Tested here: core and mobile crates (62 tests), including the hip-thrust
 progression walkthrough, live set advice, myo-rep clusters, the 80% test and
 the AI coach end to end against a fake server speaking the Gemini, Claude,
 OpenAI and OpenAI-compatible formats (auth headers, request shapes, validation,

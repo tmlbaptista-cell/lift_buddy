@@ -1,0 +1,12 @@
+[package]
+name = "liftbuddy-core"
+description = "Lift Buddy engine: models, progression/deload rules, volume optimizer and the Gemini coach logic. Runs on Android via UniFFI."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]

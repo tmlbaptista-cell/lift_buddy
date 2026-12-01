@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gemini, Claude and OpenAI are HTTPS. Plain http is allowed only so the
+     "Other" AI option can reach a model on your own computer
+     (e.g. Ollama at http://192.168.1.20:11434/v1). The app only ever calls
+     the address you type in Settings. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
