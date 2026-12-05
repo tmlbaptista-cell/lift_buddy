@@ -52,7 +52,7 @@ function aiHttp(method, url, headers, body, cb, fresh) {
 window.__nativeHttpStage = function (id, stage) {
   if (id !== ai.id) return;
   ai.stage = stage === 'sent' ? 'Waiting for the answer' : stage === 'answer' ? 'Reading the answer' : ai.stage;
-  var el = document.getElementById('aiStage'); if (el) el.textContent = ai.stage;
+  var el = document.getElementById('aiStage'); if (el) el.textContent = lang() === 'pt' ? trText(ai.stage) : ai.stage;
 };
 
 /* ---------- errors in plain words ---------- */
@@ -124,13 +124,13 @@ function aiExtract(p, text) {
 function aiRequest(p, prompt, asJson, opt) {
   var P = PROVIDERS[p], model = aiModel(p);
   if (P.kind === 'gemini') {
-    var gc = { temperature: asJson ? 0.4 : 0.2, maxOutputTokens: asJson ? 4096 : 512 };
+    var gc = { temperature: asJson ? 0.4 : 0.2, maxOutputTokens: opt.big ? 16384 : asJson ? 4096 : 512 };
     if (asJson) gc.responseMimeType = 'application/json';
     if (!opt.plain) gc.thinkingConfig = { thinkingLevel: 'low' };   // 3.x Flash defaults to MEDIUM: slow on phones
     return { url: P.base + 'models/' + encodeURIComponent(model) + ':generateContent', body: { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: gc } };
   }
   if (P.kind === 'anthropic') {
-    return { url: P.base + 'messages', body: { model: model, max_tokens: asJson ? 2048 : 64, messages: [{ role: 'user', content: prompt + (asJson ? '\nReply with the JSON object only, no other text.' : '') }] } };
+    return { url: P.base + 'messages', body: { model: model, max_tokens: opt.big ? 8192 : asJson ? 2048 : 64, messages: [{ role: 'user', content: prompt + (asJson ? '\nReply with the JSON object only, no other text.' : '') }] } };
   }
   var b = { model: model, messages: [{ role: 'user', content: prompt }] };
   if (asJson && !opt.plain) b.response_format = { type: 'json_object' };
@@ -147,6 +147,7 @@ function aiAsk(prompt, asJson, cb, opt) {
     aiListModels(p, function (err) { if (g0 !== ai.gen) return; if (err) cb(err); else aiAsk(prompt, asJson, cb, opt); });
     return;
   }
+  if (!opt.langDone) { prompt += aiLangNote(); opt.langDone = true; }
   var g = ai.gen, req = aiRequest(p, prompt, asJson, opt);
   aiHttp('POST', req.url, aiHeaders(p, true), JSON.stringify(req.body), function (status, text) {
     if (g !== ai.gen) return;
@@ -157,13 +158,13 @@ function aiAsk(prompt, asJson, cb, opt) {
     }
     var er = aiError(status, text);
     // optional extras (thinking level, JSON mode, reasoning effort) rejected: retry plain
-    if (status === 400 && !opt.plain && /thinking|response_format|json_object|reasoning|unsupported|not supported/i.test(text || '')) { aiAsk(prompt, asJson, cb, { plain: true, retried: opt.retried }); return; }
+    if (status === 400 && !opt.plain && /thinking|response_format|json_object|reasoning|unsupported|not supported/i.test(text || '')) { aiAsk(prompt, asJson, cb, { plain: true, retried: opt.retried, big: opt.big, langDone: true }); return; }
     if (er.kind === 'model' && !opt.retried) {
       var bad = aiModel(p);
       aiListModels(p, function (err, list) {
         if (g !== ai.gen) return;
         var next = !err && list.filter(function (m) { return m !== bad; })[0];
-        if (next) { aiCfg().models[p] = next; save(); aiAsk(prompt, asJson, cb, { retried: true, plain: opt.plain }); }
+        if (next) { aiCfg().models[p] = next; save(); aiAsk(prompt, asJson, cb, { retried: true, plain: opt.plain, big: opt.big, langDone: true }); }
         else cb(er.text + ' Pick another model in Settings.');
       });
       return;
@@ -174,7 +175,7 @@ function aiAsk(prompt, asJson, cb, opt) {
 
 /* ---------- small UI pieces ---------- */
 function aiBusy(cancelAct) {
-  var secs = Math.floor((Date.now() - ai.start) / 1000);
+  var secs = ai.start ? Math.floor((Date.now() - ai.start) / 1000) : 0;
   return '<div class="status row" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span class="grow"><b id="aiStage">' + esc(ai.stage || 'Contacting') + '</b>… <span class="num" id="aiT">' + secs + ' s</span></span><button class="btn2 sm" data-act="' + cancelAct + '">Cancel</button></div>';
 }
 setInterval(function () { var t = document.getElementById('aiT'); if (t && ai.start) t.textContent = Math.floor((Date.now() - ai.start) / 1000) + ' s'; }, 1000);

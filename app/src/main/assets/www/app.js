@@ -42,12 +42,13 @@ function uid() { return Date.now().toString(36) + Math.random().toString(36).sli
 function dayKey(d) { d = d ? new Date(d) : new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function weekStart(d) { d = d ? new Date(d) : new Date(); d.setHours(0, 0, 0, 0); var wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return d.getTime(); }
 function T(k, vars) {
-  var s = (STR[S.settings.skin] && STR[S.settings.skin][k]) || STR.classic[k] || k;
+  var P = lang() === 'pt' ? STR_PT : null;
+  var s = (P && ((P[S.settings.skin] && P[S.settings.skin][k]) || P.classic[k])) || (STR[S.settings.skin] && STR[S.settings.skin][k]) || STR.classic[k] || k;
   if (vars) Object.keys(vars).forEach(function (v) { s = s.split('{' + v + '}').join(vars[v]); });
   return s;
 }
 function skin() { return S.settings.skin; }
-function exName(id) { return S.exercises[id] ? S.exercises[id].name : id; }
+function exName(id) { var e = S.exercises[id]; return e ? (e.custom ? e.name : ptName(e.name)) : id; }
 function plan(i) { return S.plans[((i % S.plans.length) + S.plans.length) % S.plans.length]; }
 function curPlan() { return S.draft ? S.plans.filter(function (p) { return p.id === S.draft.plan; })[0] || plan(S.next) : plan(S.next); }
 function itemOf(p, exId) { return p.items.filter(function (it) { return it.ex === exId; })[0]; }
@@ -127,7 +128,7 @@ function vToday() {
 function exList(p, resting) {
   return '<ul class="list" aria-label="Exercises" style="' + (resting ? 'opacity:.55' : '') + '">' + p.items.map(function (it) {
     var e = S.exercises[it.ex] || {};
-    return '<li class="card exrow"><span class="av">' + esc((e.name || '?').charAt(0)) + '</span><span class="grow stack" style="gap:2px;min-width:0"><b style="font-family:var(--display);font-size:16px">' + esc(e.name) + '</b><span class="small muted num">' + esc(rx(it)) + '</span><span>' + tagChip(it) + '</span></span>' + myoChip(it.ex, it.myo) + dotsBtn(it.ex) + '</li>';
+    return '<li class="card exrow"><span class="av">' + esc((exName(it.ex) || '?').charAt(0)) + '</span><span class="grow stack" style="gap:2px;min-width:0"><b style="font-family:var(--display);font-size:16px">' + esc(e.name) + '</b><span class="small muted num">' + esc(rx(it)) + '</span><span>' + tagChip(it) + '</span></span>' + myoChip(it.ex, it.myo) + dotsBtn(it.ex) + '</li>';
   }).join('') + (p.items.length ? '' : '<li class="card muted">This plan is empty. Add exercises under Plans.</li>') + '</ul>';
 }
 
@@ -160,14 +161,14 @@ function vTodayKinetic() {
   h += '<div class="top"><span class="klogo">' + BOLT + '</span><b class="kbrand">KINETIC</b><span class="spacer"></span><span class="kpill num">WK ' + String(weekNo()).padStart(2, '0') + '</span>' +
     '<button class="btn2 sm kcoach" data-act="coach" aria-label="Ask the coach">' + KCHAT + 'Coach</button>' +
     '<button class="btn2 icon" data-act="oled" aria-label="' + (S.settings.oled ? 'Light mode' : 'OLED black mode') + '" aria-pressed="' + !!S.settings.oled + '">' + (S.settings.oled ? '☀' : '☾') + '</button><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>';
-  h += '<div><p class="kicker">' + esc(new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase()) + ' · WEEK ' + weekNo() + '</p><h1>' + (resting ? 'Rest day. Recover well.' : 'Ready to lift.') + '</h1></div>';
+  h += '<div><p class="kicker">' + esc(new Date().toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase()) + ' · WEEK ' + weekNo() + '</p><h1>' + (resting ? 'Rest day. Recover well.' : 'Ready to lift.') + '</h1></div>';
   // 3D atlas
   h += '<section class="card stack" style="gap:10px"><div class="row"><div class="grow"><span class="kicker">3D ANATOMICAL ATLAS</span><h2>' + esc(g.full) + '</h2></div><div class="kseg" role="radiogroup" aria-label="Camera">' +
-    [['front', 'Front'], ['back', 'Back'], ['orbit', '360°']].map(function (v) { var on = (ui.atlasView || 'front') === v[0]; return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-act="atlasView" data-v="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div></div>';
+    [['front', 'Front'], ['back', lang() === 'pt' ? 'Trás' : 'Back'], ['orbit', '360°']].map(function (v) { var on = (ui.atlasView || 'front') === v[0]; return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-act="atlasView" data-v="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div></div>';
   var a3d = S.settings.atlas !== false;
   h += '<div class="kstage' + (a3d ? '' : ' flat') + '">' + (a3d ? '<div id="atlas" class="kgl"></div>' + (window.THREE ? '' : '<span class="kload small muted">Loading 3D model…</span>') : '') +
-    '<div class="kread"><span class="kdot" style="background:' + (ATLAS_COLORS[inf.status] || '#94A3B8') + '"></span><span class="grow stack" style="gap:0"><b class="small">' + esc(g.name) + '</b><span class="num muted" style="font-size:11px">' + kg(Math.round(inf.sets * 10) / 10) + ' sets this week · target ' + Math.round(inf.lo) + '–' + Math.round(inf.hi) + '</span></span><span class="num" style="text-align:right"><b style="color:' + ks[1] + ';font-size:12px">' + ks[0] + '</b><br><span class="muted" style="font-size:10px">' + (inf.last ? ago(inf.last) : '—') + '</span></span></div></div>';
-  h += '<div class="tabs" role="radiogroup" aria-label="Muscle">' + Object.keys(ATLAS_GROUPS).map(function (k) { var on = k === sel; return '<button class="btn2 sm ' + (on ? 'on' : '') + '" role="radio" aria-checked="' + on + '" data-act="atlasSel" data-v="' + k + '">' + esc(ATLAS_GROUPS[k].name) + '</button>'; }).join('') + '</div>';
+    '<div class="kread"><span class="kdot" style="background:' + (ATLAS_COLORS[inf.status] || '#94A3B8') + '"></span><span class="grow stack" style="gap:0"><b class="small">' + esc(ptAtlas(g.name)) + '</b><span class="num muted" style="font-size:11px">' + kg(Math.round(inf.sets * 10) / 10) + ' sets this week · target ' + Math.round(inf.lo) + '–' + Math.round(inf.hi) + '</span></span><span class="num" style="text-align:right"><b style="color:' + ks[1] + ';font-size:12px">' + ks[0] + '</b><br><span class="muted" style="font-size:10px">' + (inf.last ? ago(inf.last) : '—') + '</span></span></div></div>';
+  h += '<div class="tabs" role="radiogroup" aria-label="Muscle">' + Object.keys(ATLAS_GROUPS).map(function (k) { var on = k === sel; return '<button class="btn2 sm ' + (on ? 'on' : '') + '" role="radio" aria-checked="' + on + '" data-act="atlasSel" data-v="' + k + '">' + esc(ptAtlas(ATLAS_GROUPS[k].name)) + '</button>'; }).join('') + '</div>';
   h += '<div class="row wrap small muted" style="gap:10px">' + ['recovering', 'on', 'building', 'rest'].map(function (x) { return '<span class="row" style="gap:4px"><i class="kdot" style="background:' + (ATLAS_COLORS[x] || '#94A3B8') + '"></i>' + esc(KIN_STATUS[x][2]) + '</span>'; }).join('') + '</div></section>';
   // hero
   h += '<section class="card stack khero" style="gap:10px"><div class="row"><span class="kup"><i></i>' + (resting ? 'TOMORROW' : 'UP NEXT') + '</span><span class="spacer"></span><span class="kpill num">~' + mins + ' MIN</span></div>' +
@@ -181,7 +182,7 @@ function vTodayKinetic() {
   S.sessions.forEach(function (s) { days[dayKey(s.date)] = 1; });
   h += '<section class="card stack"><div class="row"><div class="grow"><span class="small muted" style="font-weight:600">' + esc(T('week')) + '</span><div class="row" style="gap:6px;align-items:baseline"><b style="font-family:var(--display);font-size:30px">' + done + '</b><span class="num muted small">/ ' + per + ' sessions</span></div></div>' +
     '<div style="position:relative;width:64px;height:64px"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00C896"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs><circle cx="32" cy="32" r="24" fill="none" stroke-width="5" stroke="var(--track)"/><circle cx="32" cy="32" r="24" fill="none" stroke-width="5" stroke-linecap="round" stroke="url(#kring)" stroke-dasharray="150.8" stroke-dashoffset="' + (C * (1 - pct)).toFixed(1) + '" transform="rotate(-90 32 32)"/></svg><b class="num" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px">' + Math.round(pct * 100) + '%</b></div></div>' +
-    '<div class="kweek" aria-label="This week">' + 'MTWTFSS'.split('').map(function (d, i) { var k = dayKey(ws + i * 864e5), dn = days[k], td = k === today; return '<span class="' + (dn ? 'done' : '') + (td ? ' today' : '') + '" aria-label="' + (dn ? 'Trained' : 'No session') + '">' + (dn ? '✓' : d) + '</span>'; }).join('') + '</div></section>';
+    '<div class="kweek" aria-label="This week">' + (lang() === 'pt' ? 'STQQSSD' : 'MTWTFSS').split('').map(function (d, i) { var k = dayKey(ws + i * 864e5), dn = days[k], td = k === today; return '<span class="' + (dn ? 'done' : '') + (td ? ' today' : '') + '" aria-label="' + (dn ? 'Trained' : 'No session') + '">' + (dn ? '✓' : d) + '</span>'; }).join('') + '</div></section>';
   return h + '</main>' + nav('today');
 }
 function ago(t) { var d = Math.round((new Date(dayKey()).getTime() - new Date(dayKey(t)).getTime()) / 864e5); return d <= 0 ? 'trained today' : d === 1 ? 'yesterday' : d + 'd ago'; }
@@ -395,7 +396,7 @@ function vStats() {
   if (!S.sessions.length) h += '<p class="muted small">No workouts yet.</p>';
   S.sessions.slice(-8).reverse().forEach(function (s) {
     var n = s.entries.reduce(function (a, e) { return a + e.sets.length; }, 0);
-    h += '<details class="card"><summary style="cursor:pointer;font-weight:800">' + esc(new Date(s.date).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })) + ' · Plan ' + esc(s.plan) + ' · ' + n + ' sets</summary><div class="stack" style="margin-top:8px">' +
+    h += '<details class="card"><summary style="cursor:pointer;font-weight:800">' + esc(new Date(s.date).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' })) + ' · Plan ' + esc(s.plan) + ' · ' + n + ' sets</summary><div class="stack" style="margin-top:8px">' +
       s.entries.map(function (e) { return '<div class="small"><b>' + esc(exName(e.ex)) + '</b> <span class="num muted">' + esc(e.sets.map(function (x) { return kg(x.kg) + '×' + x.reps; }).join('  ')) + '</span>' + (e.note ? '<br><span class="muted">' + esc(e.note) + '</span>' : '') + '</div>'; }).join('') +
       '<button class="link small" data-act="delSession" data-id="' + s.id + '" style="align-self:flex-start;color:var(--bad)">Delete this workout</button></div></details>';
   });
@@ -459,7 +460,7 @@ function addToPlan(p, exId, setsMin, setsMax, repLo, repHi, kgv) {
 /* ---------- PLANS ---------- */
 function vPlans() {
   var i = Math.min(ui.planTab, S.plans.length - 1), p = S.plans[i];
-  var h = '<main class="screen"><div class="top"><h1 class="grow">Plans</h1><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>';
+  var h = '<main class="screen"><div class="top"><h1 class="grow">Plans</h1><button class="btn2 sm" data-act="importOpen">Paste a plan</button><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>';
   h += '<div class="tabs" role="tablist">' + S.plans.map(function (q, k) { return '<button class="btn2 sm ' + (k === i ? 'on' : '') + '" role="tab" aria-selected="' + (k === i) + '" data-act="planTab" data-i="' + k + '">' + esc(q.id + ' · ' + q.name) + (k === S.next ? ' ★' : '') + '</button>'; }).join('') + '<button class="btn2 sm" data-act="addPlan">+ plan</button></div>';
   if (!p) return h + '</main>' + nav('plans');
   h += '<div class="row"><label class="field grow">Plan name<input class="input" data-in="planName" value="' + esc(p.name) + '"></label></div>';
@@ -483,7 +484,7 @@ function vLibrary() {
   h += '<input class="input" type="search" placeholder="Search exercise or muscle…" aria-label="Search exercises" data-in="libQ" value="' + esc(ui.libQ) + '">';
   h += '<ul class="list">' + ids.map(function (id) {
     var e = S.exercises[id];
-    return '<li><a class="card exrow" style="color:inherit;text-decoration:none" href="#ex/' + esc(id) + '"><span class="av">' + esc(e.name.charAt(0)) + '</span><span class="grow stack" style="gap:0"><b>' + esc(e.name) + '</b><span class="small muted">' + esc(e.primary.join(', ') + (e.secondary.length ? ' · ' + e.secondary.join(', ') : '')) + '</span></span><b aria-hidden="true">›</b></a></li>';
+    return '<li><a class="card exrow" style="color:inherit;text-decoration:none" href="#ex/' + esc(id) + '"><span class="av">' + esc(exName(id).charAt(0)) + '</span><span class="grow stack" style="gap:0"><b>' + esc(e.name) + '</b><span class="small muted">' + esc(e.primary.join(', ') + (e.secondary.length ? ' · ' + e.secondary.join(', ') : '')) + '</span></span><b aria-hidden="true">›</b></a></li>';
   }).join('') + '</ul>';
   return h + '</main>' + nav('library');
 }
@@ -494,7 +495,7 @@ function vExercise(id) {
   if (!isNew && e.tip) h += '<section class="card stack"><h2>How to</h2><p>' + esc(e.tip) + '</p></section>';
   h += '<form class="card stack" data-form="ex" data-id="' + esc(id) + '">';
   h += '<label class="field">Name<input class="input" name="name" required value="' + esc(e.name) + '"></label>';
-  h += '<label class="field">Main muscle<select class="input" name="primary">' + Object.keys(MUSCLES).map(function (m) { return '<option' + (e.primary[0] === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select></label>';
+  h += '<label class="field">Main muscle<select class="input" name="primary">' + Object.keys(MUSCLES).map(function (m) { return '<option value="' + esc(m) + '"' + (e.primary[0] === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select></label>';
   h += '<fieldset style="border:0;padding:0;margin:0"><legend class="small" style="font-weight:800;margin-bottom:6px">Helper muscles (½ set)</legend><div class="row wrap">' + Object.keys(MUSCLES).map(function (m) { return '<label class="chip" style="gap:4px;font-weight:700"><input type="checkbox" name="sec" value="' + esc(m) + '"' + (e.secondary.indexOf(m) >= 0 ? ' checked' : '') + '>' + esc(m) + '</label>'; }).join('') + '</div></fieldset>';
   h += '<label class="field">Equipment<select class="input" name="equip">' + Object.keys(EQUIP).map(function (k) { return '<option value="' + k + '"' + (e.equip === k ? ' selected' : '') + '>' + esc(EQUIP[k][0]) + '</option>'; }).join('') + '</select></label>';
   h += '<div class="grid2"><label class="field">Type<select class="input" name="kind"><option value="compound"' + (e.kind === 'compound' ? ' selected' : '') + '>Compound (longer rest)</option><option value="iso"' + (e.kind === 'iso' ? ' selected' : '') + '>Isolation</option></select></label><label class="field">Weight step (kg)<input class="input" name="step" type="number" step="any" inputmode="decimal" value="' + kg(e.step) + '"></label></div>';
@@ -514,6 +515,10 @@ function vExercise(id) {
 function vSettings() {
   var st = S.settings;
   var h = '<main class="screen nonav"><div class="top">' + backBtn('#today') + '<h1 class="grow">Settings</h1></div>';
+  h += winOpen('lang.exe') + '<h2>Language</h2><div class="row" role="radiogroup" aria-label="Language">' + LANGS.map(function (l) {
+    var on = lang() === l[0];
+    return '<button class="btn2 grow ' + (on ? 'on' : '') + '" role="radio" aria-checked="' + on + '" data-act="setLang" data-v="' + l[0] + '" lang="' + l[0] + '">' + l[1] + '</button>';
+  }).join('') + '</div><p class="small muted">The coach also answers in this language.</p>' + winClose;
   h += winOpen('look.exe') + '<h2>Look</h2><div class="skins" role="radiogroup" aria-label="Skin">' + SKINS.map(function (k) {
     return '<button class="skin ' + (st.skin === k[0] ? 'on' : '') + '" role="radio" aria-checked="' + (st.skin === k[0]) + '" data-act="skin" data-v="' + k[0] + '"><span class="sw" style="background:' + k[3] + '"></span><b class="small">' + esc(k[1]) + '</b><span class="small muted" style="font-size:11px">' + esc(k[2]) + '</span></button>';
   }).join('') + '</div>';
@@ -659,8 +664,10 @@ function coachSheet() {
     var dis = x[0] === 'today' && !S.draft;
     return '<button class="btn2 sm ' + (c.mode === x[0] ? 'on' : '') + '" role="radio" aria-checked="' + (c.mode === x[0]) + '" data-act="coachMode" data-v="' + x[0] + '"' + (dis ? ' disabled title="Start a workout first"' : '') + '>' + esc(x[1]) + '</button>';
   }).join('') + '</div>';
+  if (c.mode === 'import') return h + importSheet();
   h += '<div class="row wrap">' + m[2].map(function (q, i) { return '<button class="btn2 sm ' + (c.q === i && !c.text ? 'on' : '') + '" aria-pressed="' + (c.q === i && !c.text) + '" data-act="coachQ" data-i="' + i + '">' + esc(q) + '</button>'; }).join('') + '</div>';
   h += '<label class="field">Or ask in your own words<input class="input" id="coachText" placeholder="e.g. my left knee feels off" value="' + esc(c.text) + '"></label>';
+  if (c.mode === 'plan') h += '<button class="link small" style="align-self:flex-start" data-act="importOpen">Got a whole program? Paste it and the app sets it all up →</button>';
   if (!aiKey()) {
     h += '<div class="status">The coach needs an AI provider and API key. Pick one in Settings (Gemini has a free tier).</div><a class="btn2" href="#settings" data-act="close">Open Settings</a>';
     return h;
@@ -785,7 +792,7 @@ function httpReq(method, url, headers, body, cb) {
 window.__nativeHttpStage = function (id, stage) {
   if (id !== ai.id) return;
   ai.stage = stage === 'sent' ? 'Gemini is thinking' : stage === 'answer' ? 'Reading the answer' : ai.stage;
-  var el = document.getElementById('aiStage'); if (el) el.textContent = ai.stage;
+  var el = document.getElementById('aiStage'); if (el) el.textContent = lang() === 'pt' ? trText(ai.stage) : ai.stage;
 };
 function httpPost(url, headers, body, cb) { httpReq('POST', url, headers, body, cb); }
 
@@ -809,8 +816,11 @@ function render() {
   }[route[0]] || vToday;
   var focusId = document.activeElement && document.activeElement.id, focusIn = document.activeElement && document.activeElement.getAttribute('data-in'), focusI = document.activeElement && document.activeElement.getAttribute('data-i');
   var html = decor() + v() + vSheet() + (ui.toast ? '<div class="toast" role="status">' + esc(ui.toast) + '</div>' : '');
-  document.getElementById('app').innerHTML = html;
-  if (focusId && document.getElementById(focusId)) { var el = document.getElementById(focusId); el.focus(); if (el.setSelectionRange && el.type === 'text') el.setSelectionRange(el.value.length, el.value.length); }
+  var app = document.getElementById('app');
+  app.innerHTML = html;
+  trDom(app);
+  document.documentElement.lang = lang();
+  if (focusId && document.getElementById(focusId)) { var el = document.getElementById(focusId); el.focus(); if (el.setSelectionRange && (el.type === 'text' || el.tagName === 'TEXTAREA')) el.setSelectionRange(el.value.length, el.value.length); }
   else if (focusIn === 'libQ') { var q = document.querySelector('[data-in="libQ"]'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
   else if (focusIn && focusI != null) { var f = document.querySelector('[data-in="' + focusIn + '"][data-i="' + focusI + '"]'); if (f) f.focus(); }
   placeWheels();
@@ -905,6 +915,7 @@ var ACT = {
   addItem: function () { var id = (document.getElementById('addEx') || {}).value; if (id) { addToPlan(S.plans[ui.planTab], id); save(); render(); } },
   delEx: function (el) { delete S.exercises[el.dataset.ex]; save(); location.hash = '#library'; },
   skin: function (el) { S.settings.skin = el.dataset.v; save(); render(); },
+  setLang: function (el) { S.settings.lang = el.dataset.v; save(); render(); },
   motion: function () { S.settings.motion = !S.settings.motion; save(); render(); },
   oled: function () { S.settings.oled = !S.settings.oled; save(); render(); },
   atlasToggle: function () { S.settings.atlas = S.settings.atlas === false; save(); render(); },
@@ -955,7 +966,14 @@ var ACT = {
   coachCancel: function () { aiCancel(); ui.coach.loading = false; ui.coach.err = 'Cancelled.'; render(); },
   testCancel: function () { aiCancel(); ui.keyTest = { ok: false, msg: 'Cancelled after ' + Math.floor((Date.now() - ai.start) / 1000) + ' s while: ' + ai.stage + '.' }; render(); },
   coachAsk: function () { var t = document.getElementById('coachText'); ui.coach.text = t ? t.value.trim() : ''; coachAsk(); },
-  coachApply: function (el) { coachApply(Number(el.dataset.i)); }
+  coachApply: function (el) { coachApply(Number(el.dataset.i)); },
+  importOpen: function () {
+    ui.coach = ui.coach || { mode: 'import', q: 0, text: '', loading: false, reply: null, err: '', applied: {} };
+    ui.coach.mode = 'import'; ui.coach.err = ''; ui.sheet = { type: 'coach' }; render();
+  },
+  importHow: function (el) { var t = document.getElementById('importText'); if (t) ui.coach.importText = t.value; ui.coach.importHow = el.dataset.v; ui.coach.importDone = false; render(); },
+  importAsk: function () { var t = document.getElementById('importText'); if (t) ui.coach.importText = t.value; importAsk(); },
+  importApply: function () { importApply(); }
 };
 
 document.addEventListener('click', function (ev) {
@@ -971,6 +989,7 @@ document.addEventListener('input', function (ev) {
   if (k === 'kg' || k === 'reps') { var s = S.draft.ex[S.draft.active].sets[Number(el.dataset.i)]; s[k] = el.value === '' ? '' : Number(el.value); save(); return; }
   if (k === 'note') { S.draft.ex[S.draft.active].note = el.value; save(); return; }
   if (k === 'libQ') { ui.libQ = el.value; render(); return; }
+  if (k === 'importText') { if (ui.coach) { ui.coach.importText = el.value; ui.coach.importDone = false; } return; }
   if (k === 'itemMyo') { S.plans[ui.planTab].items[Number(el.dataset.k)].myo = el.checked; save(); return; }
   if (k === 'planName') { S.plans[ui.planTab].name = el.value.slice(0, 24); save(); return; }
   if (k === 'item') {
