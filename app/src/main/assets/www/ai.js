@@ -124,13 +124,13 @@ function aiExtract(p, text) {
 function aiRequest(p, prompt, asJson, opt) {
   var P = PROVIDERS[p], model = aiModel(p);
   if (P.kind === 'gemini') {
-    var gc = { temperature: asJson ? 0.4 : 0.2, maxOutputTokens: asJson ? 4096 : 512 };
+    var gc = { temperature: asJson ? 0.4 : 0.2, maxOutputTokens: opt.big ? 16384 : asJson ? 4096 : 512 };
     if (asJson) gc.responseMimeType = 'application/json';
     if (!opt.plain) gc.thinkingConfig = { thinkingLevel: 'low' };   // 3.x Flash defaults to MEDIUM: slow on phones
     return { url: P.base + 'models/' + encodeURIComponent(model) + ':generateContent', body: { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: gc } };
   }
   if (P.kind === 'anthropic') {
-    return { url: P.base + 'messages', body: { model: model, max_tokens: asJson ? 2048 : 64, messages: [{ role: 'user', content: prompt + (asJson ? '\nReply with the JSON object only, no other text.' : '') }] } };
+    return { url: P.base + 'messages', body: { model: model, max_tokens: opt.big ? 8192 : asJson ? 2048 : 64, messages: [{ role: 'user', content: prompt + (asJson ? '\nReply with the JSON object only, no other text.' : '') }] } };
   }
   var b = { model: model, messages: [{ role: 'user', content: prompt }] };
   if (asJson && !opt.plain) b.response_format = { type: 'json_object' };
@@ -157,13 +157,13 @@ function aiAsk(prompt, asJson, cb, opt) {
     }
     var er = aiError(status, text);
     // optional extras (thinking level, JSON mode, reasoning effort) rejected: retry plain
-    if (status === 400 && !opt.plain && /thinking|response_format|json_object|reasoning|unsupported|not supported/i.test(text || '')) { aiAsk(prompt, asJson, cb, { plain: true, retried: opt.retried }); return; }
+    if (status === 400 && !opt.plain && /thinking|response_format|json_object|reasoning|unsupported|not supported/i.test(text || '')) { aiAsk(prompt, asJson, cb, { plain: true, retried: opt.retried, big: opt.big }); return; }
     if (er.kind === 'model' && !opt.retried) {
       var bad = aiModel(p);
       aiListModels(p, function (err, list) {
         if (g !== ai.gen) return;
         var next = !err && list.filter(function (m) { return m !== bad; })[0];
-        if (next) { aiCfg().models[p] = next; save(); aiAsk(prompt, asJson, cb, { retried: true, plain: opt.plain }); }
+        if (next) { aiCfg().models[p] = next; save(); aiAsk(prompt, asJson, cb, { retried: true, plain: opt.plain, big: opt.big }); }
         else cb(er.text + ' Pick another model in Settings.');
       });
       return;

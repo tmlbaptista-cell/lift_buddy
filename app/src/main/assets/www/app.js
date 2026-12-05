@@ -459,7 +459,7 @@ function addToPlan(p, exId, setsMin, setsMax, repLo, repHi, kgv) {
 /* ---------- PLANS ---------- */
 function vPlans() {
   var i = Math.min(ui.planTab, S.plans.length - 1), p = S.plans[i];
-  var h = '<main class="screen"><div class="top"><h1 class="grow">Plans</h1><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>';
+  var h = '<main class="screen"><div class="top"><h1 class="grow">Plans</h1><button class="btn2 sm" data-act="importOpen">Paste a plan</button><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>';
   h += '<div class="tabs" role="tablist">' + S.plans.map(function (q, k) { return '<button class="btn2 sm ' + (k === i ? 'on' : '') + '" role="tab" aria-selected="' + (k === i) + '" data-act="planTab" data-i="' + k + '">' + esc(q.id + ' · ' + q.name) + (k === S.next ? ' ★' : '') + '</button>'; }).join('') + '<button class="btn2 sm" data-act="addPlan">+ plan</button></div>';
   if (!p) return h + '</main>' + nav('plans');
   h += '<div class="row"><label class="field grow">Plan name<input class="input" data-in="planName" value="' + esc(p.name) + '"></label></div>';
@@ -659,8 +659,10 @@ function coachSheet() {
     var dis = x[0] === 'today' && !S.draft;
     return '<button class="btn2 sm ' + (c.mode === x[0] ? 'on' : '') + '" role="radio" aria-checked="' + (c.mode === x[0]) + '" data-act="coachMode" data-v="' + x[0] + '"' + (dis ? ' disabled title="Start a workout first"' : '') + '>' + esc(x[1]) + '</button>';
   }).join('') + '</div>';
+  if (c.mode === 'import') return h + importSheet();
   h += '<div class="row wrap">' + m[2].map(function (q, i) { return '<button class="btn2 sm ' + (c.q === i && !c.text ? 'on' : '') + '" aria-pressed="' + (c.q === i && !c.text) + '" data-act="coachQ" data-i="' + i + '">' + esc(q) + '</button>'; }).join('') + '</div>';
   h += '<label class="field">Or ask in your own words<input class="input" id="coachText" placeholder="e.g. my left knee feels off" value="' + esc(c.text) + '"></label>';
+  if (c.mode === 'plan') h += '<button class="link small" style="align-self:flex-start" data-act="importOpen">Got a whole program? Paste it and the app sets it all up →</button>';
   if (!aiKey()) {
     h += '<div class="status">The coach needs an AI provider and API key. Pick one in Settings (Gemini has a free tier).</div><a class="btn2" href="#settings" data-act="close">Open Settings</a>';
     return h;
@@ -810,7 +812,7 @@ function render() {
   var focusId = document.activeElement && document.activeElement.id, focusIn = document.activeElement && document.activeElement.getAttribute('data-in'), focusI = document.activeElement && document.activeElement.getAttribute('data-i');
   var html = decor() + v() + vSheet() + (ui.toast ? '<div class="toast" role="status">' + esc(ui.toast) + '</div>' : '');
   document.getElementById('app').innerHTML = html;
-  if (focusId && document.getElementById(focusId)) { var el = document.getElementById(focusId); el.focus(); if (el.setSelectionRange && el.type === 'text') el.setSelectionRange(el.value.length, el.value.length); }
+  if (focusId && document.getElementById(focusId)) { var el = document.getElementById(focusId); el.focus(); if (el.setSelectionRange && (el.type === 'text' || el.tagName === 'TEXTAREA')) el.setSelectionRange(el.value.length, el.value.length); }
   else if (focusIn === 'libQ') { var q = document.querySelector('[data-in="libQ"]'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
   else if (focusIn && focusI != null) { var f = document.querySelector('[data-in="' + focusIn + '"][data-i="' + focusI + '"]'); if (f) f.focus(); }
   placeWheels();
@@ -955,7 +957,14 @@ var ACT = {
   coachCancel: function () { aiCancel(); ui.coach.loading = false; ui.coach.err = 'Cancelled.'; render(); },
   testCancel: function () { aiCancel(); ui.keyTest = { ok: false, msg: 'Cancelled after ' + Math.floor((Date.now() - ai.start) / 1000) + ' s while: ' + ai.stage + '.' }; render(); },
   coachAsk: function () { var t = document.getElementById('coachText'); ui.coach.text = t ? t.value.trim() : ''; coachAsk(); },
-  coachApply: function (el) { coachApply(Number(el.dataset.i)); }
+  coachApply: function (el) { coachApply(Number(el.dataset.i)); },
+  importOpen: function () {
+    ui.coach = ui.coach || { mode: 'import', q: 0, text: '', loading: false, reply: null, err: '', applied: {} };
+    ui.coach.mode = 'import'; ui.coach.err = ''; ui.sheet = { type: 'coach' }; render();
+  },
+  importHow: function (el) { var t = document.getElementById('importText'); if (t) ui.coach.importText = t.value; ui.coach.importHow = el.dataset.v; ui.coach.importDone = false; render(); },
+  importAsk: function () { var t = document.getElementById('importText'); if (t) ui.coach.importText = t.value; importAsk(); },
+  importApply: function () { importApply(); }
 };
 
 document.addEventListener('click', function (ev) {
@@ -971,6 +980,7 @@ document.addEventListener('input', function (ev) {
   if (k === 'kg' || k === 'reps') { var s = S.draft.ex[S.draft.active].sets[Number(el.dataset.i)]; s[k] = el.value === '' ? '' : Number(el.value); save(); return; }
   if (k === 'note') { S.draft.ex[S.draft.active].note = el.value; save(); return; }
   if (k === 'libQ') { ui.libQ = el.value; render(); return; }
+  if (k === 'importText') { if (ui.coach) { ui.coach.importText = el.value; ui.coach.importDone = false; } return; }
   if (k === 'itemMyo') { S.plans[ui.planTab].items[Number(el.dataset.k)].myo = el.checked; save(); return; }
   if (k === 'planName') { S.plans[ui.planTab].name = el.value.slice(0, 24); save(); return; }
   if (k === 'item') {

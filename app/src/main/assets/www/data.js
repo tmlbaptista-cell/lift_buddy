@@ -91,7 +91,8 @@ var SKINS = [
 var COACH_MODES = [
   ['today', "Today's workout", ["I'm tired today", 'Only 20 min left', 'Something hurts', 'Felt too easy']],
   ['next', 'Next session', ["I've stalled", 'Recovering badly', 'Push me harder']],
-  ['plan', 'My plan', ['Is my volume right?', 'Shorter sessions', 'Bring up my weak points']]
+  ['plan', 'My plan', ['Is my volume right?', 'Shorter sessions', 'Bring up my weak points']],
+  ['import', 'Paste a plan', []]
 ];
 var COACH_BTN = { today: ['USE TODAY', 'USING TODAY ✓'], next: ['SET AS TARGET', 'TARGET SET ✓'], plan: ['CHANGE PLAN', 'PLAN CHANGED ✓'] };
 

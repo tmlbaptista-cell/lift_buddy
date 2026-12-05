@@ -23,7 +23,7 @@ To put it straight on your phone instead: turn on USB debugging on the phone, pl
 Copy `app-debug.apk` to the phone and open it. Android will ask you to allow installs from that app (Files, Chrome, Drive…). Allow it, then tap Install.
 
 ## What's inside
-- `app/src/main/assets/www/` — the app itself (HTML, CSS, JS, fonts, pixel art). Edit these to change screens or wording; `data.js` holds the starting exercises, plans and each skin's wording.
+- `app/src/main/assets/www/` — the app itself (HTML, CSS, JS, fonts, pixel art); `import.js` is *Paste a plan*. Edit these to change screens or wording; `data.js` holds the starting exercises, plans and each skin's wording.
 - `app/src/main/java/.../MainActivity.java` — the Android shell that shows the app and handles the Gemini request and vibration.
 - `.github/workflows/build-apk.yml` — the GitHub build.
 
@@ -37,6 +37,7 @@ You can also open `app/src/main/assets/www/index.html` in Chrome on a computer t
 - **Muscle volume:** planned weekly sets per muscle against 10–20 targets, with one-tap suggestions.
 - **Exercise menu (⋮):** on every exercise, also mid-workout: equipment (plates, dumbbells, cable, machine…) and weight step, myo-reps, sets, reps, next weight, rest time, swap or remove. A MYO toggle sits on every exercise row.
 - **Plans and Library:** edit plans, sets, reps, weights and myo-reps; add your own exercises.
+- **Paste a plan:** Plans › *Paste a plan* (or Coach › *Paste a plan*). Paste a whole program in any language or format (a trainer's routine, notes, a spreadsheet) and the AI turns it into plans: each exercise is matched to your library or created with its muscles and equipment, with sets, reps, weight, rest, myo-reps and cues. Check the preview, then **Apply all**. Choose *Replace all my plans* or *Add / update by letter*. Workout history is kept. Pasting JSON in the same shape works without AI (see `import.js`).
 - **AI coach:** pick a provider and model on scroll wheels (model lists are fetched live with your key). Today / Next session / My plan, each with its own questions and kind of change. Test connection explains any problem in plain words.
 - **Kinetic skin:** 3D muscle model you can spin and tap. Each muscle is colored by your real data: amber = trained in the last 48 h, mint = weekly sets on target, blue = below target, grey = not trained this week.
 - **Settings:** skin, OLED black (Kinetic), animations, workouts per week, rest times, Gemini key, backup/restore.
