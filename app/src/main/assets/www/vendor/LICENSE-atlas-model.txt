@@ -1,0 +1,9 @@
+3D muscle model (vendor/atlas-model.js)
+
+"Male Body Muscular System - Anatomy Study" by Ruslan Gadzhiev
+https://sketchfab.com/ruslangadzhiev
+Source: https://sketchfab.com/3d-models/male-body-muscular-system-anatomy-study-991eb96938be4d0d8fadee241a1063d3
+License: Creative Commons Attribution 4.0 (CC BY 4.0) - https://creativecommons.org/licenses/by/4.0/
+
+Changes made for Swole Mates: converted from glTF to compact arrays, rescaled,
+and each vertex tagged with a muscle group so the app can color muscles by training status.
