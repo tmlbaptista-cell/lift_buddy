@@ -67,10 +67,10 @@ function importNormalize(raw) {
           var key = name.toLowerCase();
           nw = newByName[key] || {
             name: name,
-            primary: (Array.isArray(n.primary) ? n.primary : []).filter(function (m) { return MUSCLES[m]; }).slice(0, 2),
-            secondary: (Array.isArray(n.secondary) ? n.secondary : []).filter(function (m) { return MUSCLES[m]; }).slice(0, 3),
+            primary: (Array.isArray(n.primary) ? n.primary : []).filter(function (m) { return typeof m === 'string' && own(MUSCLES, m); }).slice(0, 2),
+            secondary: (Array.isArray(n.secondary) ? n.secondary : []).filter(function (m) { return typeof m === 'string' && own(MUSCLES, m); }).slice(0, 3),
             kind: n.kind === 'iso' ? 'iso' : 'compound',
-            equip: EQUIP[n.equip] ? n.equip : (n.kind === 'iso' ? 'machine' : 'barbell')
+            equip: own(EQUIP, n.equip) ? n.equip : (n.kind === 'iso' ? 'machine' : 'barbell')
           };
           if (!nw.primary.length) { nw.primary = ['Chest']; out.warnings.push('"' + name + '": muscles unknown, set them in Settings › Exercise database.'); }
           newByName[key] = nw;

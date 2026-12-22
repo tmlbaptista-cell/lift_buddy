@@ -572,7 +572,7 @@ function vSettings() {
   if (ui.keyTest && !ui.keyTest.busy) h += '<div class="status" role="status" style="' + (ui.keyTest.ok ? '' : 'background:var(--warn);color:var(--ink)') + '">' + (ui.keyTest.ok ? '✓ ' : '✕ ') + esc(ui.keyTest.msg) + '</div>';
   h += '<p class="small muted">When you ask the coach, your plans, recent sessions, notes and this week\'s sets go to ' + esc(P.name) + ' with your key. Nothing is sent otherwise.</p>';
   h += (key ? '<button class="link small" style="align-self:flex-start" data-act="rmKey">Remove ' + esc(P.name) + ' key</button>' : '') + winClose;
-  h += winOpen('backup.exe') + '<h2>Backup</h2><p class="small muted">Your data lives only on this phone. Copy a backup before uninstalling or switching phones.</p><div class="row"><button class="btn2 grow" data-act="export">Show backup</button><button class="btn2 grow" data-act="import">Restore</button></div>';
+  h += winOpen('backup.exe') + '<h2>Backup</h2><p class="small muted">Your data lives only on this phone. Copy a backup before uninstalling or switching phones. API keys are left out, so you will need to add them again.</p><div class="row"><button class="btn2 grow" data-act="export">Show backup</button><button class="btn2 grow" data-act="import">Restore</button></div>';
   if (ui.exportText) h += '<textarea class="input" id="exportBox" aria-label="Backup data" readonly>' + esc(ui.exportText) + '</textarea><button class="btn2" data-act="copyExport">Copy</button>';
   h += '<button class="link small" style="color:var(--bad);align-self:flex-start" data-act="reset">Erase everything</button>' + winClose;
   return h + '</main>';
@@ -765,7 +765,7 @@ function coachAsk() {
 
 function findEx(ref) {
   if (!ref) return null;
-  if (S.exercises[ref]) return ref;
+  if (own(S.exercises, ref)) return ref;
   var r = String(ref).toLowerCase();
   return Object.keys(S.exercises).filter(function (id) { return S.exercises[id].name.toLowerCase() === r; })[0] || null;
 }
@@ -777,7 +777,7 @@ function ensureEx(ref) {
   return id;
 }
 function coachApply(i) {
-  var c = ui.coach, s = c.reply.suggestions[i], ch = s.change || {}, ex = findEx(ch.exercise), ok = true;
+  var c = ui.coach, s = c.reply.suggestions[i], ch = cleanChange(s.change), ex = findEx(ch.exercise), ok = true;
   var plans = ch.plan ? S.plans.filter(function (p) { return p.id === ch.plan; }) : S.plans;
   if (!plans.length) plans = S.plans;
   if (c.replyMode === 'today' && S.draft) {
@@ -995,10 +995,10 @@ var ACT = {
   },
   pickRefresh: function () { var pv = aiProvider(); delete aiCfg().lists[pv]; ui.sheet = null; ACT.pickModel(); },
   pickDone: function () { var sh = ui.sheet, v = sh.list[sh.idx]; ui.sheet = null; if (v) sh.then(v[0]); else render(); },
-  'export': function () { ui.exportText = JSON.stringify(S); render(); },
+  'export': function () { ui.exportText = backupText(); render(); },
   copyExport: function () { var b = document.getElementById('exportBox'); if (!b) return; b.select(); try { if (navigator.clipboard) navigator.clipboard.writeText(b.value); else document.execCommand('copy'); toast('Copied'); } catch (e) { document.execCommand('copy'); toast('Copied'); } },
   'import': function () { ui.sheet = { type: 'import' }; render(); },
-  importOk: function () { try { var d = JSON.parse(document.getElementById('importBox').value); if (!d || d.v !== 1 || !d.plans) throw 0; S = d; save(); ui.sheet = null; ui.exportText = ''; toast('Backup restored'); } catch (e) { toast('That doesn\'t look like a Swole Mates backup'); } },
+  importOk: function () { try { var d = cleanState(JSON.parse(document.getElementById('importBox').value)); if (!d) throw 0; d.settings.ai = aiCfg(); S = d; save(); ui.sheet = null; ui.exportText = ''; toast('Backup restored'); } catch (e) { toast('That doesn\'t look like a Swole Mates backup'); } },
   reset: function () { ui.sheet = { type: 'confirm', title: 'Erase everything?', body: 'All workouts, plans and settings on this phone are deleted. This can\'t be undone.', ok: 'Erase', then: function () { S = freshState(); save(); location.hash = '#today'; render(); } }; render(); },
   coachMode: function (el) { ui.coach.mode = el.dataset.v; ui.coach.q = 0; ui.coach.text = ''; ui.coach.reply = null; ui.coach.err = ''; render(); },
   coachQ: function (el) { ui.coach.q = Number(el.dataset.i); ui.coach.text = ''; render(); },

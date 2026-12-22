@@ -122,7 +122,7 @@ var PT = {
   'AI coach': 'Treinador IA', 'Pick any provider and model. Paste that provider\'s API key; the app handles its address and request format. Everything else works without a key.':
     'Escolhe qualquer fornecedor e modelo. Cola a chave API desse fornecedor; a app trata do endereço e do formato. Tudo o resto funciona sem chave.',
   'PROVIDER': 'FORNECEDOR', 'MODEL': 'MODELO', 'paste key': 'cola a chave', 'Test connection': 'Testar ligação',
-  'Backup': 'Cópia de segurança', 'Your data lives only on this phone. Copy a backup before uninstalling or switching phones.': 'Os teus dados só existem neste telemóvel. Copia uma cópia de segurança antes de desinstalar ou mudar de telemóvel.',
+  'Backup': 'Cópia de segurança', 'Your data lives only on this phone. Copy a backup before uninstalling or switching phones. API keys are left out, so you will need to add them again.': 'Os teus dados só existem neste telemóvel. Copia uma cópia de segurança antes de desinstalar ou mudar de telemóvel. As chaves API ficam de fora, por isso terás de as voltar a colocar.',
   'Show backup': 'Mostrar cópia', 'Restore': 'Restaurar', 'Erase everything': 'Apagar tudo', 'Erase everything?': 'Apagar tudo?',
   'All workouts, plans and settings on this phone are deleted. This can\'t be undone.': 'Todos os treinos, planos e definições deste telemóvel são apagados. Não dá para desfazer.',
   'Restore a backup': 'Restaurar uma cópia', 'Paste the backup text. This replaces everything on this phone.': 'Cola o texto da cópia. Isto substitui tudo neste telemóvel.',
