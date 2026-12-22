@@ -108,15 +108,16 @@ function ironLoad() {
   return h;
 }
 function ironStreak() {
-  var w = weekStart(), n = 0;
-  if (!sessionsBetween(w, addDays(w, 7)).length) w = addDays(w, -7);   // this week isn't over: it can't break the streak
-  while (sessionsBetween(w, addDays(w, 7)).length) { n++; w = addDays(w, -7); }
+  var w = weekStart(), n = 0, has = {};
+  S.sessions.forEach(function (s) { has[weekStart(s.date)] = 1; });
+  if (!has[w]) w = addDays(w, -7);   // this week isn't over: it can't break the streak
+  while (has[w]) { n++; w = addDays(w, -7); }
   return n;
 }
 function ironCalendar() {
   var off = ui.ironMonth || 0, t = new Date(), m = new Date(t.getFullYear(), t.getMonth() + off, 1), nDays = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate(), lead = (m.getDay() + 6) % 7;
   var trained = {}, today = dayKey(), count = 0, cells = '', loc = lang() === 'pt' ? 'pt-PT' : 'en-GB';
-  S.sessions.forEach(function (s) { trained[dayKey(s.date)] = 1; });
+  sessionsBetween(m.getTime(), new Date(m.getFullYear(), m.getMonth() + 1, 1).getTime()).forEach(function (s) { trained[dayKey(s.date)] = 1; });
   for (var b = 0; b < lead; b++) cells += '<span class="e" aria-hidden="true"></span>';
   for (var d = 1; d <= nDays; d++) {
     var k = dayKey(new Date(m.getFullYear(), m.getMonth(), d)), tr = trained[k], rs = !tr && S.skips.indexOf(k) >= 0; if (tr) count++;
