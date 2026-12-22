@@ -67,12 +67,12 @@ function importNormalize(raw) {
           var key = name.toLowerCase();
           nw = newByName[key] || {
             name: name,
-            primary: (Array.isArray(n.primary) ? n.primary : []).filter(function (m) { return MUSCLES[m]; }).slice(0, 2),
-            secondary: (Array.isArray(n.secondary) ? n.secondary : []).filter(function (m) { return MUSCLES[m]; }).slice(0, 3),
+            primary: (Array.isArray(n.primary) ? n.primary : []).filter(function (m) { return typeof m === 'string' && own(MUSCLES, m); }).slice(0, 2),
+            secondary: (Array.isArray(n.secondary) ? n.secondary : []).filter(function (m) { return typeof m === 'string' && own(MUSCLES, m); }).slice(0, 3),
             kind: n.kind === 'iso' ? 'iso' : 'compound',
-            equip: EQUIP[n.equip] ? n.equip : (n.kind === 'iso' ? 'machine' : 'barbell')
+            equip: own(EQUIP, n.equip) ? n.equip : (n.kind === 'iso' ? 'machine' : 'barbell')
           };
-          if (!nw.primary.length) { nw.primary = ['Chest']; out.warnings.push('"' + name + '": muscles unknown, set them in the Library.'); }
+          if (!nw.primary.length) { nw.primary = ['Chest']; out.warnings.push('"' + name + '": muscles unknown, set them in Settings › Exercise database.'); }
           newByName[key] = nw;
         }
       }
@@ -214,7 +214,7 @@ function importSheet() {
       }).join('') + '</div>';
     });
     pv.notes.concat(pv.warnings).forEach(function (n) { h += '<p class="small muted">• ' + esc(n) + '</p>'; });
-    h += '<p class="small muted">✓ = from your library (keeps its history) · ＋ = new exercise, added to the Library.' +
+    h += '<p class="small muted">✓ = from your library (keeps its history) · ＋ = new exercise, added to your database.' +
       (importHow(c.importHow) === 'replace' ? ' Your current plans will be replaced; workout history is kept.' : ' Plans with the same letter are replaced, others added.') + '</p>';
     h += c.importDone
       ? '<button class="btn2 on" disabled>APPLIED ✓</button><a class="btn2" href="#plans" data-act="close">See my plans</a>'

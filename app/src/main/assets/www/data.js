@@ -47,7 +47,7 @@ var PLANS = [
 /* Wording per skin. {x} placeholders are filled in by T(). 'classic' is the neutral fallback wording, not a skin. */
 var STR = {
   classic: {
-    appName: 'Swole Mates', today: 'Today', library: 'Library', plans: 'Plans', stats: 'Stats',
+    appName: 'Swole Mates', today: 'Today', plans: 'Plans', stats: 'Stats',
     line: 'Plan {id} today: {name}. Let\'s gooo!', restLine: 'Rest day. Plan {id} waits for tomorrow.',
     kicker: 'Up next', start: 'LET\'S GOOO', notToday: 'Not today', undo: 'Wait, I\'ll train (undo)',
     week: 'This week', weekOf: '{n} of {t} workouts', nextUp: 'After that: {list}',
@@ -59,7 +59,7 @@ var STR = {
     coach: 'Coach', ask: 'ASK THE COACH', saved: 'Saved', doneTitle: 'Workout saved. Nice one!'
   },
   mates: {
-    appName: 'SWOLE MATES 95', today: 'Today', library: 'Cast', plans: 'Plans', stats: 'Stats',
+    appName: 'SWOLE MATES 95', today: 'Today', plans: 'Plans', stats: 'Stats',
     line: 'Tonight\'s date is… Plan {id}: {name} ♥', restLine: 'No date tonight… Plan {id} will wait 🌙',
     kicker: 'Tonight\'s date is…', start: 'Go on the date ♥', notToday: 'Not tonight', undo: 'Wait, I changed my mind (undo)',
     week: 'This week', weekOf: '{n} of {t} dates', nextUp: 'NEXT WEEK ON… {list}',
@@ -71,7 +71,7 @@ var STR = {
     coach: 'Coach', ask: 'ASK THE MATCHMAKER', saved: 'Saved', doneTitle: 'What a date. See you next episode ♥'
   },
   kinetic: {
-    appName: 'KINETIC', today: 'Today', library: 'Library', plans: 'Routines', stats: 'Progress',
+    appName: 'KINETIC', today: 'Today', plans: 'Routines', stats: 'Progress',
     kicker: 'Up next', start: 'Start Session', notToday: 'Rest today', undo: 'Train today after all',
     week: 'Weekly goal', weekOf: '{n} / {t} sessions', nextUp: 'Then: {list}',
     restTitle: 'Liquid rest', saveEx: 'Save {ex}', finish: 'Finish session', finishEarly: 'Finish early',
@@ -80,12 +80,24 @@ var STR = {
     deloadQ: 'Next session', deloadA: 'Reset to {kg} kg', deloadAsub: '−12.5%, then build back up', deloadB: 'Retry {kg} kg', deloadBsub: 'Off day? Same weight again', send: 'Confirm',
     statsTitle: 'Progress', setsWeek: 'Muscle volume split', bw: 'Bodyweight', changes: 'Load changes',
     coach: 'Coach', ask: 'Ask the coach', saved: 'Logged', doneTitle: 'Session logged.'
+  },
+  iron: {
+    appName: 'Ironhouse', today: 'Today', plans: 'Plans', stats: 'Progress',
+    kicker: 'Up next', start: 'Start workout', notToday: 'Rest today', undo: 'Train today after all',
+    restTitle: 'Rest', saveEx: 'Save {ex}', finish: 'Finish workout', send: 'Confirm',
+    ask: 'Ask the coach', doneTitle: 'Workout saved.'
+  },
+  gold: {
+    appName: 'Goldtab', kicker: 'Up next', start: 'Start workout', notToday: 'Rest today', undo: 'Train today after all',
+    restTitle: 'Rest', saveEx: 'Save {ex}', finish: 'Finish workout', send: 'Confirm', ask: 'Ask the coach', doneTitle: 'Workout saved.'
   }
 };
 
 var SKINS = [
   ['mates', 'Swole Mates', 'vaporwave desktop', 'linear-gradient(125deg,#b5f5f5,#c6d4ff 50%,#e0c3fc)'],
-  ['kinetic', 'Kinetic', 'frosted glass · 3D', 'radial-gradient(circle at 25% 30%,#A7F3D0,transparent 55%),radial-gradient(circle at 80% 70%,#BAE6FD,transparent 55%),#F5F7FB']
+  ['kinetic', 'Kinetic', 'frosted glass · 3D', 'radial-gradient(circle at 25% 30%,#A7F3D0,transparent 55%),radial-gradient(circle at 80% 70%,#BAE6FD,transparent 55%),#F5F7FB'],
+  ['iron', 'Ironhouse', 'bold cards · charts', 'linear-gradient(90deg,#F2655A 0 25%,#6461EE 25% 50%,#B9EDF6 50% 75%,#F6CF5E 75%)'],
+  ['gold', 'Goldtab', '90s desktop · 4 colours', 'linear-gradient(90deg,#FFD21F 0 58%,transparent 58%) top/100% 34% no-repeat,linear-gradient(#D8D8D8,#D8D8D8) bottom/100% 66% no-repeat,#336699']
 ];
 
 var COACH_MODES = [

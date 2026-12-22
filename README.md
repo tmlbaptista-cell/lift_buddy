@@ -1,6 +1,6 @@
 # Swole Mates — Android app
 
-A workout logger with two skins: **Swole Mates 95** (VAPOR-OS retro desktop) and **Kinetic** (frosted glass, 3D muscle model, OLED black mode).
+A workout logger with four skins: **Swole Mates 95** (VAPOR-OS retro desktop), **Kinetic** (frosted glass, 3D muscle model, OLED black mode), **Ironhouse** (bold colour cards, charts, attendance calendar, workout dial) and **Goldtab** (late-90s desktop with yellow window tabs).
 Everything is saved on the phone. The AI coach is optional and uses your own API key from Gemini, Claude, ChatGPT, Mistral, Groq, DeepSeek, xAI or OpenRouter.
 
 ## Get the APK: pick one way
@@ -30,20 +30,23 @@ Copy `app-debug.apk` to the phone and open it. Android will ask you to allow ins
 You can also open `app/src/main/assets/www/index.html` in Chrome on a computer to try the app before building.
 
 ## Features
-- **Today:** next plan in the rotation (A → B → C), this week's progress, "not today" rest days.
+- **Today:** next plan in the rotation (A → B → C), this week's progress, "not today" rest days, a one-line summary of your last workout, one tip, three numbers and the monthly calendar (`glance.js`; worked out on the phone, no AI key needed).
 - **Workout:** one page; tap kg or reps to open a scroll wheel; per-exercise **Myo-reps** switch (activation set + up to 4 mini-sets of 3–5 reps, 20 s rest, stops below 3 reps); last time's numbers, rest timer with vibration, notes, skip/finish early. Picks up where you left off if you close the app.
 - **Progression:** all sets at the top of the rep range → weight goes up next time. Two sessions in a row below the range → the deload prompt offers −12.5%.
 - **Stats:** sets per muscle this week vs last week, bodyweight, recent weight changes, workout history.
 - **Muscle volume:** planned weekly sets per muscle against 10–20 targets, with one-tap suggestions.
 - **Exercise menu (⋮):** on every exercise, also mid-workout: equipment (plates, dumbbells, cable, machine…) and weight step, myo-reps, sets, reps, next weight, rest time, swap or remove. A MYO toggle sits on every exercise row.
-- **Plans and Library:** edit plans, sets, reps, weights and myo-reps; add your own exercises.
+- **Plans:** edit plans, sets, reps, weights and myo-reps. *Add exercise* opens a list by muscle group, with search.
+- **Exercise database:** Settings › *Edit exercise database* to edit, create or delete exercises.
 - **Language:** English or Português (Portugal) in Settings › Language. Covers every screen, the built-in exercise names and cues, and dates; the AI coach answers in the chosen language too (`i18n.js`).
 - **Paste a plan:** Plans › *Paste a plan* (or Coach › *Paste a plan*). Paste a whole program in any language or format (a trainer's routine, notes, a spreadsheet) and the AI turns it into plans: each exercise is matched to your library or created with its muscles and equipment, with sets, reps, weight, rest, myo-reps and cues. Check the preview, then **Apply all**. Choose *Replace all my plans* or *Add / update by letter*. Workout history is kept. Pasting JSON in the same shape works without AI (see `import.js`).
 - **AI coach:** pick a provider and model on scroll wheels (model lists are fetched live with your key). Today / Next session / My plan, each with its own questions and kind of change. Test connection explains any problem in plain words.
 - **Kinetic skin:** 3D muscle model you can spin and tap. Each muscle is colored by your real data: amber = trained in the last 48 h, mint = weekly sets on target, blue = below target, grey = not trained this week.
+- **Ironhouse skin:** weekly training-load bars, a 7-week consistency chart, a monthly attendance calendar and a live workout dial, all from your logged sessions (`iron.js`).
+- **Goldtab skin:** tap a window's yellow tab to roll it up. A load meter shows this week's sets by body part. Four colour sets in Settings › Appearance (`gold.js`).
 - **Settings:** skin, OLED black (Kinetic), animations, workouts per week, rest times, Gemini key, backup/restore.
 
 ## Credits
 
 - 3D muscle model: "Male Body Muscular System - Anatomy Study" by Ruslan Gadzhiev ([Sketchfab](https://sketchfab.com/3d-models/male-body-muscular-system-anatomy-study-991eb96938be4d0d8fadee241a1063d3)), licensed CC BY 4.0. Converted and tagged with muscle groups for the app; see `app/src/main/assets/www/vendor/LICENSE-atlas-model.txt`.
-- Three.js (MIT). Fonts: Inter, JetBrains Mono, Outfit, Space Mono (SIL OFL).
+- Three.js (MIT). Fonts: Barlow, Barlow Condensed, Inter, JetBrains Mono, Outfit, Space Mono (SIL OFL).

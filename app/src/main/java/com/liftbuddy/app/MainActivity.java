@@ -11,6 +11,7 @@ import android.os.Vibrator;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -23,10 +24,20 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Set;
 
 /** Hosts the Swole Mates web app (assets/www) in a full-screen WebView. */
 public class MainActivity extends Activity {
+
+    private static final String APP_URL = "file:///android_asset/www/";
+
+    /** The only servers the app may contact: the AI providers in assets/www/ai.js. Keep both lists in step. */
+    private static final Set<String> HOSTS = new HashSet<>(Arrays.asList(
+            "generativelanguage.googleapis.com", "api.anthropic.com", "api.openai.com", "api.mistral.ai",
+            "api.groq.com", "api.deepseek.com", "api.x.ai", "openrouter.ai"));
 
     private WebView web;
 
@@ -42,9 +53,16 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);          // localStorage = where all workouts are saved
-        s.setAllowFileAccess(true);            // load the app from assets
+        s.setAllowFileAccess(false);           // the app's own assets still load; other files on the phone don't
+        s.setAllowContentAccess(false);
         s.setTextZoom(100);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            /** Never leave the app's own pages: any page shown here could use the bridge below. */
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !request.getUrl().toString().startsWith(APP_URL);
+            }
+        });
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "NativeHttp");
         setContentView(web);
@@ -52,7 +70,7 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
         } else {
-            web.loadUrl("file:///android_asset/www/index.html");
+            web.loadUrl(APP_URL + "index.html");
         }
     }
 
@@ -71,13 +89,8 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** Lets the web app call the Gemini API without browser CORS limits, and vibrate after rest. */
+    /** Lets the web app call the AI providers without browser CORS limits, and vibrate after rest. */
     private class Bridge {
-
-        @JavascriptInterface
-        public void post(final String id, final String url, final String headersJson, final String body) {
-            request(id, "POST", url, headersJson, body);
-        }
 
         @JavascriptInterface
         public void request(final String id, final String method, final String url, final String headersJson, final String body) {
@@ -86,7 +99,10 @@ public class MainActivity extends Activity {
                 String text = "";
                 HttpURLConnection c = null;
                 try {
-                    c = (HttpURLConnection) new URL(url).openConnection();
+                    URL u = new URL(url);
+                    if (!"https".equals(u.getProtocol()) || !HOSTS.contains(u.getHost())) throw new SecurityException("Host not allowed");
+                    c = (HttpURLConnection) u.openConnection();
+                    c.setInstanceFollowRedirects(false);   // a redirect would carry the API key to another server
                     boolean hasBody = !"GET".equals(method);
                     c.setRequestMethod(hasBody ? "POST" : "GET");
                     c.setConnectTimeout(20000);
