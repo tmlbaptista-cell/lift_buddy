@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.view.View;
+import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -48,7 +49,6 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.parseColor("#111111"));
 
         web = new WebView(this);
-        web.setLayerType(View.LAYER_TYPE_HARDWARE, null);   // GPU-drawn scrolling
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -78,6 +78,24 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         web.saveState(outState);
+    }
+
+    @Override
+    protected void onDestroy() {
+        WebView old = web;
+        web = null;
+        if (old != null) {
+            if (old.getParent() instanceof ViewGroup) ((ViewGroup) old.getParent()).removeView(old);
+            old.destroy();   // stops its timers and frees its memory
+        }
+        super.onDestroy();
+    }
+
+    /** Runs script in the page, unless the screen has been closed in the meantime. */
+    private void runJs(final String js) {
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript(js, null);
+        });
     }
 
     @Override
@@ -138,13 +156,13 @@ public class MainActivity extends Activity {
                     if (c != null) c.disconnect();
                 }
                 final String js = "window.__nativeHttp(" + JSONObject.quote(id) + "," + code + "," + JSONObject.quote(text) + ")";
-                runOnUiThread(() -> web.evaluateJavascript(js, null));
+                runJs(js);
             }).start();
         }
 
         private void stage(String id, String st) {
             final String js = "window.__nativeHttpStage && window.__nativeHttpStage(" + JSONObject.quote(id) + "," + JSONObject.quote(st) + ")";
-            runOnUiThread(() -> web.evaluateJavascript(js, null));
+            runJs(js);
         }
 
         @JavascriptInterface

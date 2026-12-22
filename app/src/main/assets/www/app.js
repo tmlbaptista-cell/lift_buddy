@@ -34,6 +34,12 @@ function load() {
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save on this phone'); } }
 
+/* For typing: one save shortly after the last letter, or at once when the app is left. */
+function saveSoon() { clearTimeout(saveSoon._t); saveSoon._t = setTimeout(saveNow, 400); }
+function saveNow() { if (saveSoon._t) { clearTimeout(saveSoon._t); saveSoon._t = 0; save(); } }
+document.addEventListener('visibilitychange', function () { if (document.hidden) saveNow(); });
+window.addEventListener('pagehide', saveNow);
+
 /* ---------- helpers ---------- */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function kg(n) { n = Math.round(Number(n) * 100) / 100; return String(n); }
@@ -62,7 +68,8 @@ function lastEntry(exId, skip) {
 }
 function sessionsThisWeek() { var ws = weekStart(); return S.sessions.filter(function (s) { return new Date(s.date).getTime() >= ws; }).length; }
 function restingToday() { return S.skips.indexOf(dayKey()) >= 0; }
-function toast(msg) { ui.toast = msg; render(); clearTimeout(toast._t); toast._t = setTimeout(function () { ui.toast = null; render(); }, 2600); }
+/* When it expires only the message is removed: a full render would close the keyboard. */
+function toast(msg) { ui.toast = msg; render(); clearTimeout(toast._t); toast._t = setTimeout(function () { ui.toast = null; var t = document.querySelector('.toast'); if (t) t.remove(); }, 2600); }
 function tagChip(it) {
   var e = S.exercises[it.ex] || { step: 2.5 };
   var m = { up: ['+' + kg(e.step) + ' kg', 'up'], reps: ['+1 rep', ''], hold: ['hold', ''], deload: ['lighter', 'down'], retry: ['retry', 'down'], coach: ['coach', 'hot'], 'new': ['new', ''] }[it.tag || 'new'];
@@ -137,7 +144,10 @@ function exList(p, resting) {
 /* ---------- TODAY: KINETIC skin ---------- */
 function lastTrained() {
   var out = {};
-  S.sessions.forEach(function (s) { s.entries.forEach(function (en) { var e = S.exercises[en.ex]; if (!e) return; e.primary.concat(e.secondary).forEach(function (m) { out[m] = Math.max(out[m] || 0, new Date(s.date).getTime()); }); }); });
+  S.sessions.forEach(function (s) {
+    var t = new Date(s.date).getTime(), hit = function (m) { if (!(out[m] >= t)) out[m] = t; };
+    s.entries.forEach(function (en) { var e = S.exercises[en.ex]; if (e) { e.primary.forEach(hit); e.secondary.forEach(hit); } });
+  });
   return out;
 }
 function atlasStatus() {
@@ -263,7 +273,7 @@ function dotsBtn(exId) { return '<button class="btn2 icon dots" aria-label="Opti
 function restBar() {
   if (!ui.rest) return '';
   var left = Math.max(0, Math.ceil((ui.rest.end - Date.now()) / 1000));
-  return '<div class="restbar" role="timer"><i class="rfill" id="restF" style="width:' + Math.min(100, (ui.rest.end - Date.now()) / ui.rest.total * 100).toFixed(1) + '%"></i><span class="grow" style="font-weight:700">' + esc(T('restTitle')) + '</span><span class="t" id="restT">' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + '</span><button class="btn2 sm" data-act="restAdd">+30s</button><button class="btn2 sm" data-act="restSkip">Skip</button></div>';
+  return '<div class="restbar" role="timer"><i class="rfill" id="restF" style="transform:scaleX(' + Math.max(0, Math.min(1, (ui.rest.end - Date.now()) / ui.rest.total)).toFixed(4) + ')"></i><span class="grow" style="font-weight:700">' + esc(T('restTitle')) + '</span><span class="t" id="restT">' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + '</span><button class="btn2 sm" data-act="restAdd">+30s</button><button class="btn2 sm" data-act="restSkip">Skip</button></div>';
 }
 function activeCard(it, de, e, idx) {
   var last = lastEntry(it.ex), doneN = de.sets.filter(function (s) { return s.done; }).length;
@@ -853,6 +863,10 @@ function render() {
   var focusId = document.activeElement && document.activeElement.id, focusIn = document.activeElement && document.activeElement.getAttribute('data-in'), focusI = document.activeElement && document.activeElement.getAttribute('data-i');
   var html = decor() + v() + vSheet() + (ui.toast ? '<div class="toast" role="status">' + esc(ui.toast) + '</div>' : '');
   var app = document.getElementById('app');
+  // Keep scroll positions inside the open sheet and the plan/muscle rows.
+  var oldSheet = app.querySelector('.sheet'), sheetKey = ui.sheet ? ui.sheet.type : '', keep = oldSheet && render._sheet === sheetKey ? oldSheet.scrollTop : 0;
+  var tabsAt = render._route === route.join('/') ? [].map.call(app.querySelectorAll('.tabs'), function (t) { return t.scrollLeft; }) : [];
+  render._sheet = sheetKey; render._route = route.join('/');
   app.innerHTML = html;
   trDom(app);
   document.documentElement.lang = lang();
@@ -860,6 +874,8 @@ function render() {
   else if (focusIn === 'libQ' || focusIn === 'addQ') { var q = document.querySelector('[data-in="' + focusIn + '"]'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
   else if (focusIn && focusI != null) { var f = document.querySelector('[data-in="' + focusIn + '"][data-i="' + focusI + '"]'); if (f) f.focus(); }
   placeWheels();
+  if (keep) { var ns = app.querySelector('.sheet'); if (ns) ns.scrollTop = keep; }
+  if (tabsAt.some(Boolean)) [].forEach.call(app.querySelectorAll('.tabs'), function (t, i) { if (tabsAt[i]) t.scrollLeft = tabsAt[i]; });
   if (skin() === 'kinetic') mountAtlas();
 }
 
@@ -1031,7 +1047,7 @@ document.addEventListener('click', function (ev) {
 document.addEventListener('input', function (ev) {
   var el = ev.target, k = el.getAttribute('data-in'); if (!k) return;
   if (k === 'kg' || k === 'reps') { var s = S.draft.ex[S.draft.active].sets[Number(el.dataset.i)]; s[k] = el.value === '' ? '' : Number(el.value); save(); return; }
-  if (k === 'note') { S.draft.ex[S.draft.active].note = el.value; save(); return; }
+  if (k === 'note') { S.draft.ex[S.draft.active].note = el.value; saveSoon(); return; }
   if (k === 'addQ') { ui.addQ = el.value; render(); return; }
   if (k === 'libQ') { ui.libQ = el.value; render(); return; }
   if (k === 'importText') { if (ui.coach) { ui.coach.importText = el.value; ui.coach.importDone = false; } return; }
@@ -1080,12 +1096,13 @@ setInterval(function () {
   var left = Math.ceil((ui.rest.end - Date.now()) / 1000), el = document.getElementById('restT');
   if (left <= 0) {
     if (!ui.rest.buzzed) { ui.rest.buzzed = true; try { if (window.NativeHttp && window.NativeHttp.vibrate) window.NativeHttp.vibrate(400); else if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {} }
-    ui.rest = null; if ((location.hash || '').indexOf('workout') >= 0) render(); return;
+    ui.rest = null; var rb = document.querySelector('.restbar'); if (rb) rb.remove(); return;
   }
   if (el) el.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
-  var fl = document.getElementById('restF'); if (fl) fl.style.width = Math.min(100, (ui.rest.end - Date.now()) / ui.rest.total * 100).toFixed(1) + '%';
+  var fl = document.getElementById('restF'); if (fl) fl.style.transform = 'scaleX(' + Math.max(0, Math.min(1, (ui.rest.end - Date.now()) / ui.rest.total)).toFixed(4) + ')';
 }, 500);
 
 load();
-if (!location.hash) location.hash = '#today';
+// Set without a hashchange event, which would draw the first screen twice.
+if (!location.hash) { try { history.replaceState(null, '', '#today'); } catch (e) { location.hash = '#today'; } }
 render();

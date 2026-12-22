@@ -20,6 +20,7 @@ var ATLAS_COLORS = { recovering: '#F59E0B', on: '#00C896', building: '#0EA5E9', 
 
 var Atlas = (function () {
   var scene, camera, renderer, controls, body, ready = false, auto = false, target = null, moving = false, dirty = true, visible = true, size = [0, 0];
+  var raf = 0, step = null, painted = '';
   var status = {}, selected = 'chest', hovered = null, onPick = null;
   var BASE, BONE, mesh = null, vgroup = null, colors = null, GROUP_IDS = [];
 
@@ -40,6 +41,8 @@ var Atlas = (function () {
     return g;
   }
 
+  /* Frames are requested only while something moves, so a still model costs no battery. */
+  function wake() { if (!raf && step && visible && !document.hidden) raf = requestAnimationFrame(step); }
   function build() {
     BASE = new THREE.Color(0x9e3636); BONE = new THREE.Color(0xcfc4b8);
     scene = new THREE.Scene();
@@ -74,22 +77,29 @@ var Atlas = (function () {
     el.addEventListener('pointerup', function (e) { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return; var h = aim(e); if (h && onPick) onPick(h); });
 
     // Off-screen (scrolled away) = no drawing at all.
-    if (window.IntersectionObserver) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) dirty = true; }).observe(renderer.domElement);
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) { dirty = true; wake(); } }).observe(renderer.domElement);
     var center = new THREE.Vector3(0, -0.18, 0);
-    (function loop() {
-      requestAnimationFrame(loop);
+    document.addEventListener('visibilitychange', wake);
+    controls.addEventListener('change', function () { dirty = true; wake(); });
+    el.addEventListener('webglcontextrestored', function () { dirty = true; wake(); });
+    var lastT = 0;
+    step = function (now) {
+      raf = 0;
+      var dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
       if (!visible || document.hidden || !renderer.domElement.isConnected) return;
       if (moving && target) { camera.position.lerp(target, 0.12); controls.target.lerp(center, 0.12); dirty = true; if (camera.position.distanceTo(target) < 0.03) { camera.position.copy(target); moving = false; } }
-      if (auto && !document.body.classList.contains('still')) { body.rotation.y += 0.008; dirty = true; }
+      var spin = auto && !document.body.classList.contains('still');
+      if (spin) { body.rotation.y += 0.48 * dt; dirty = true; }
       if (controls.update()) dirty = true;   // only true while dragging or easing out
-      if (dirty) { renderer.render(scene, camera); dirty = false; }   // draw only when something changed
-    })();
+      if (dirty) { renderer.render(scene, camera); dirty = false; if (moving || spin) wake(); }
+    };
     ready = true;
   }
 
   // One color per muscle group, written into the vertex colors (one draw call for the whole body).
   function paint() {
     if (!mesh) return;
+    var key = JSON.stringify([status, selected, hovered]); if (key === painted) return; painted = key;
     var tab = [BONE], c = new THREE.Color(), white = new THREE.Color(0xffffff);
     for (var gi = 1; gi < GROUP_IDS.length; gi++) {
       var id = GROUP_IDS[gi], col = ATLAS_COLORS[status[id] || 'rest'];
@@ -101,7 +111,7 @@ var Atlas = (function () {
     var lin = tab;
     for (var i = 0, n = vgroup.length; i < n; i++) { var t = lin[vgroup[i]] || lin[0]; colors[i * 3] = t.r; colors[i * 3 + 1] = t.g; colors[i * 3 + 2] = t.b; }
     mesh.geometry.attributes.color.needsUpdate = true;
-    dirty = true;
+    dirty = true; wake();
   }
 
   return {
@@ -113,12 +123,12 @@ var Atlas = (function () {
       if (renderer.domElement.parentNode !== el) el.appendChild(renderer.domElement);
       var w = el.clientWidth || 340, h = el.clientHeight || 300;
       if (w !== size[0] || h !== size[1]) { size = [w, h]; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
-      paint(); dirty = true;
+      paint(); dirty = true; wake();
     },
     view: function (mode) {
       if (!ready) return;
-      if (mode === 'orbit') { moving = false; auto = true; return; }
-      auto = false; body.rotation.y = 0; target = new THREE.Vector3(0, -0.05, mode === 'back' ? -7.4 : 7.4); moving = true;
+      if (mode === 'orbit') { moving = false; auto = true; wake(); return; }
+      auto = false; body.rotation.y = 0; target = new THREE.Vector3(0, -0.05, mode === 'back' ? -7.4 : 7.4); moving = true; wake();
     }
   };
 })();
