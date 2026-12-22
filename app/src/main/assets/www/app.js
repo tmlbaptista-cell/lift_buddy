@@ -27,8 +27,8 @@ function load() {
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
   if (!S || S.v !== 1) S = freshState();
   Object.keys(S.exercises).forEach(function (id) { var e = S.exercises[id]; if (!e.equip) e.equip = EQUIP_DEFAULT[id] || (e.kind === 'compound' ? 'barbell' : 'machine'); });
-  // Only Swole Mates 95 and Kinetic remain.
-  if (S.settings.skin !== 'kinetic') S.settings.skin = 'mates';
+  // Skins that no longer exist fall back to Swole Mates 95.
+  if (!SKINS.some(function (k) { return k[0] === S.settings.skin; })) S.settings.skin = 'mates';
   // Old builds saved a retired model name: move them to the current one.
   aiCfg();   // moves old Gemini-only settings into the multi-provider setup
 }
@@ -98,6 +98,7 @@ function backBtn(href, label) { return '<a href="' + href + '" class="btn2 icon"
 /* ---------- TODAY ---------- */
 function vToday() {
   if (skin() === 'kinetic') return vTodayKinetic();
+  if (skin() === 'iron') return vTodayIron();
   var p = plan(S.next), resting = restingToday(), done = sessionsThisWeek(), per = S.settings.perWeek;
   var nextList = [1, 2].map(function (k) { var q = plan(S.next + k); return 'Plan ' + q.id + ' (' + q.name + ')'; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', then ');
   var h = '<main class="screen">';
@@ -233,6 +234,7 @@ function vWorkout() {
   var pct = items.length ? Math.round(savedN / items.length * 100) : 0;
   var h = '<main class="screen nonav">';
   h += '<div class="top">' + backBtn('#today', 'Back to Today') + '<div class="bar grow" role="progressbar" aria-label="Exercises saved" aria-valuenow="' + savedN + '" aria-valuemax="' + items.length + '"><i style="width:' + pct + '%"></i></div><b class="num">' + savedN + '/' + items.length + '</b><button class="btn2" data-act="coach">' + IC.spark + ' ' + esc(T('coach')) + '</button></div>';
+  if (skin() === 'iron') h += ironTimer();
   items.forEach(function (it, idx) {
     var de = d.ex[it.ex], e = S.exercises[it.ex] || {};
     if (de.saved || de.skipped) {
@@ -367,6 +369,7 @@ function vStats() {
   var rows = Object.keys(MUSCLES).filter(function (m) { return cur[m] || prev[m]; }).sort(function (a, b) { return cur[b] - cur[a]; });
   var h = '<main class="screen"><div class="top"><div class="grow"><span class="pill">' + 'WEEK ' + weekNo() + '</span></div><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>';
   h += '<h1>' + esc(T('statsTitle')) + '</h1>';
+  if (skin() === 'iron') h += ironLoad() + ironCalendar();
   h += winOpen('sets_per_muscle.exe') + '<div class="row"><h2 class="grow">' + esc(T('setsWeek')) + '</h2><a class="btn2 sm" href="#volume">Plan + optimize ›</a></div>';
   if (!rows.length) h += '<p class="muted small">No sets logged this week yet. Finish a workout and they show up here.</p>';
   rows.forEach(function (m) {
@@ -798,7 +801,7 @@ function httpPost(url, headers, body, cb) { httpReq('POST', url, headers, body, 
 
 /* ---------- render + events ---------- */
 function decor() {
-  if (skin() === 'kinetic') return '';
+  if (skin() === 'kinetic' || skin() === 'iron') return '';
   if (skin() === 'mates') return '';   // VAPOR-OS: the grid desktop replaces the floating hearts
   if (skin() !== 'mates' || !S.settings.motion) return '';
   var h = '<div class="decor" aria-hidden="true">';
@@ -918,6 +921,10 @@ var ACT = {
   setLang: function (el) { S.settings.lang = el.dataset.v; save(); render(); },
   motion: function () { S.settings.motion = !S.settings.motion; save(); render(); },
   oled: function () { S.settings.oled = !S.settings.oled; save(); render(); },
+  ironMetric: function (el) { ui.ironMetric = el.dataset.v; render(); },
+  ironDay: function (el) { ui.ironDay = Number(el.dataset.v); render(); },
+  ironMonth: function (el) { ui.ironMonth = Math.min(0, (ui.ironMonth || 0) + Number(el.dataset.d)); render(); },
+  ironGo: function (el) { location.hash = el.dataset.v; },
   atlasToggle: function () { S.settings.atlas = S.settings.atlas === false; save(); render(); },
   atlasView: function (el) { ui.atlasView = el.dataset.v; if (window.Atlas && Atlas.isReady()) Atlas.view(ui.atlasView); render(); },
   atlasSel: function (el) {

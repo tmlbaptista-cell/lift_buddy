@@ -80,12 +80,19 @@ var STR = {
     deloadQ: 'Next session', deloadA: 'Reset to {kg} kg', deloadAsub: '−12.5%, then build back up', deloadB: 'Retry {kg} kg', deloadBsub: 'Off day? Same weight again', send: 'Confirm',
     statsTitle: 'Progress', setsWeek: 'Muscle volume split', bw: 'Bodyweight', changes: 'Load changes',
     coach: 'Coach', ask: 'Ask the coach', saved: 'Logged', doneTitle: 'Session logged.'
+  },
+  iron: {
+    appName: 'Ironhouse', today: 'Today', library: 'Library', plans: 'Plans', stats: 'Progress',
+    kicker: 'Up next', start: 'Start workout', notToday: 'Rest today', undo: 'Train today after all',
+    restTitle: 'Rest', saveEx: 'Save {ex}', finish: 'Finish workout', send: 'Confirm',
+    ask: 'Ask the coach', doneTitle: 'Workout saved.'
   }
 };
 
 var SKINS = [
   ['mates', 'Swole Mates', 'vaporwave desktop', 'linear-gradient(125deg,#b5f5f5,#c6d4ff 50%,#e0c3fc)'],
-  ['kinetic', 'Kinetic', 'frosted glass · 3D', 'radial-gradient(circle at 25% 30%,#A7F3D0,transparent 55%),radial-gradient(circle at 80% 70%,#BAE6FD,transparent 55%),#F5F7FB']
+  ['kinetic', 'Kinetic', 'frosted glass · 3D', 'radial-gradient(circle at 25% 30%,#A7F3D0,transparent 55%),radial-gradient(circle at 80% 70%,#BAE6FD,transparent 55%),#F5F7FB'],
+  ['iron', 'Ironhouse', 'bold cards · charts', 'linear-gradient(90deg,#F2655A 0 25%,#6461EE 25% 50%,#B9EDF6 50% 75%,#F6CF5E 75%)']
 ];
 
 var COACH_MODES = [

@@ -43,6 +43,11 @@ var STR_PT = {
     deloadQ: 'Próxima sessão', deloadA: 'Voltar a {kg} kg', deloadAsub: '−12,5%, depois volta a subir', deloadB: 'Repetir {kg} kg', deloadBsub: 'Dia mau? O mesmo peso outra vez', send: 'Confirmar',
     statsTitle: 'Progresso', setsWeek: 'Volume por músculo', bw: 'Peso corporal', changes: 'Alterações de carga',
     coach: 'Treinador', ask: 'Pergunta ao treinador', saved: 'Registado', doneTitle: 'Sessão registada.'
+  },
+  iron: {
+    today: 'Hoje', library: 'Biblioteca', plans: 'Planos', stats: 'Progresso',
+    kicker: 'A seguir', start: 'Começar treino', notToday: 'Descansar', undo: 'Afinal treino hoje',
+    saveEx: 'Guardar {ex}', finish: 'Terminar treino', send: 'Confirmar', ask: 'Pergunta ao treinador', doneTitle: 'Treino guardado.'
   }
 };
 

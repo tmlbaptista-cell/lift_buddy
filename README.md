@@ -1,6 +1,6 @@
 # Swole Mates — Android app
 
-A workout logger with two skins: **Swole Mates 95** (VAPOR-OS retro desktop) and **Kinetic** (frosted glass, 3D muscle model, OLED black mode).
+A workout logger with three skins: **Swole Mates 95** (VAPOR-OS retro desktop), **Kinetic** (frosted glass, 3D muscle model, OLED black mode) and **Ironhouse** (bold colour cards, charts, attendance calendar, workout dial).
 Everything is saved on the phone. The AI coach is optional and uses your own API key from Gemini, Claude, ChatGPT, Mistral, Groq, DeepSeek, xAI or OpenRouter.
 
 ## Get the APK: pick one way
@@ -41,9 +41,10 @@ You can also open `app/src/main/assets/www/index.html` in Chrome on a computer t
 - **Paste a plan:** Plans › *Paste a plan* (or Coach › *Paste a plan*). Paste a whole program in any language or format (a trainer's routine, notes, a spreadsheet) and the AI turns it into plans: each exercise is matched to your library or created with its muscles and equipment, with sets, reps, weight, rest, myo-reps and cues. Check the preview, then **Apply all**. Choose *Replace all my plans* or *Add / update by letter*. Workout history is kept. Pasting JSON in the same shape works without AI (see `import.js`).
 - **AI coach:** pick a provider and model on scroll wheels (model lists are fetched live with your key). Today / Next session / My plan, each with its own questions and kind of change. Test connection explains any problem in plain words.
 - **Kinetic skin:** 3D muscle model you can spin and tap. Each muscle is colored by your real data: amber = trained in the last 48 h, mint = weekly sets on target, blue = below target, grey = not trained this week.
+- **Ironhouse skin:** weekly training-load bars, a 7-week consistency chart, a monthly attendance calendar and a live workout dial, all from your logged sessions (`iron.js`).
 - **Settings:** skin, OLED black (Kinetic), animations, workouts per week, rest times, Gemini key, backup/restore.
 
 ## Credits
 
 - 3D muscle model: "Male Body Muscular System - Anatomy Study" by Ruslan Gadzhiev ([Sketchfab](https://sketchfab.com/3d-models/male-body-muscular-system-anatomy-study-991eb96938be4d0d8fadee241a1063d3)), licensed CC BY 4.0. Converted and tagged with muscle groups for the app; see `app/src/main/assets/www/vendor/LICENSE-atlas-model.txt`.
-- Three.js (MIT). Fonts: Inter, JetBrains Mono, Outfit, Space Mono (SIL OFL).
+- Three.js (MIT). Fonts: Barlow, Barlow Condensed, Inter, JetBrains Mono, Outfit, Space Mono (SIL OFL).
