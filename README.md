@@ -43,7 +43,7 @@ You can also open `app/src/main/assets/www/index.html` in Chrome on a computer t
 - **AI coach:** pick a provider and model on scroll wheels (model lists are fetched live with your key). Today / Next session / My plan, each with its own questions and kind of change. Test connection explains any problem in plain words.
 - **Kinetic skin:** 3D muscle model you can spin and tap. Each muscle is colored by your real data: amber = trained in the last 48 h, mint = weekly sets on target, blue = below target, grey = not trained this week.
 - **Ironhouse skin:** weekly training-load bars, a 7-week consistency chart, a monthly attendance calendar and a live workout dial, all from your logged sessions (`iron.js`).
-- **Goldtab skin:** tap a window's yellow tab to roll it up. A load meter shows this week's sets by body part. Four colour sets in Settings › Appearance (`gold.js`).
+- **Goldtab skin:** tap a window's yellow tab to roll it up; drag its grip lines, or press and hold the title, to reorder the Today windows. The layout is saved (`windows.js`). A load meter shows this week's sets by body part. Four colour sets in Settings › Appearance (`gold.js`).
 - **Settings:** skin, OLED black (Kinetic), animations, workouts per week, rest times, Gemini key, backup/restore.
 
 ## Credits

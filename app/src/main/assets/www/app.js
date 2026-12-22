@@ -565,7 +565,7 @@ function vSettings() {
   h += winOpen('look.exe') + '<h2>Look</h2><div class="skins" role="radiogroup" aria-label="Skin">' + SKINS.map(function (k) {
     return '<button class="skin ' + (st.skin === k[0] ? 'on' : '') + '" role="radio" aria-checked="' + (st.skin === k[0]) + '" data-act="skin" data-v="' + k[0] + '"><span class="sw" style="background:' + k[3] + '"></span><b class="small">' + esc(k[1]) + '</b><span class="small muted" style="font-size:11px">' + esc(k[2]) + '</span></button>';
   }).join('') + '</div>';
-  if (st.skin === 'gold') h += goldPicker();
+  if (st.skin === 'gold') h += goldPicker() + '<button class="btn2" data-act="winArrange">' + L('Arrange windows', 'Organizar janelas') + '</button>';
   h += '<div class="row"><span class="grow"><b>Animations</b><br><span class="small muted">Pops, the 3D model spin and other motion.</span></span><button class="btn2 ' + (st.motion ? 'on' : '') + '" role="switch" aria-checked="' + st.motion + '" data-act="motion">' + (st.motion ? 'ON' : 'OFF') + '</button></div>' +
     (st.skin === 'kinetic' ? '<div class="row"><span class="grow"><b>3D muscle model</b><br><span class="small muted">Turn off for the smoothest scrolling on slower phones.<br>Model: “Male Body Muscular System – Anatomy Study” by Ruslan Gadzhiev, CC BY 4.0.</span></span><button class="btn2 ' + (st.atlas !== false ? 'on' : '') + '" role="switch" aria-checked="' + (st.atlas !== false) + '" data-act="atlasToggle">' + (st.atlas !== false ? 'ON' : 'OFF') + '</button></div>' : '') + (st.skin === 'kinetic' ? '<div class="row"><span class="grow"><b>OLED black</b><br><span class="small muted">Pure black for OLED screens. Also on the moon button on Today.</span></span><button class="btn2 ' + (st.oled ? 'on' : '') + '" role="switch" aria-checked="' + !!st.oled + '" data-act="oled">' + (st.oled ? 'ON' : 'OFF') + '</button></div>' : '') + winClose;
   h += winOpen('training.exe') + '<h2>Training</h2>';
@@ -620,6 +620,8 @@ function vSheet() {
     h += '<div class="row"><h2 class="grow">' + esc(lbl) + ' · ' + esc(exName(S.draft.active)) + '</h2></div><div class="wheels">' +
       wheelCol('kg', 'KG', sh.kgList, sh.kgIdx) + wheelCol('reps', 'REPS', sh.repList, sh.repIdx) + '</div>' +
       '<div class="row"><button class="btn2 grow" style="min-height:52px" data-act="wheelDone">Done</button><button class="btn" style="flex:1.5" data-act="wheelTick">Tick set ✓</button></div>';
+  } else if (sh.type === 'arrange') {
+    h += winArrangeSheet();
   } else if (sh.type === 'confirm') {
     h += '<h2>' + esc(sh.title) + '</h2><p>' + esc(sh.body) + '</p><div class="row"><button class="btn2 grow" data-act="close">Cancel</button><button class="btn2 grow on" data-act="confirmOk">' + esc(sh.ok) + '</button></div>';
   } else if (sh.type === 'import') {
@@ -851,6 +853,7 @@ function decor() {
   return h + '</div>';
 }
 function render() {
+  if (winDrag && (winDrag.on || winDrag.done)) return;   // mid-drag: the drop draws the page
   var route = (location.hash || '#today').slice(1).split('/');
   document.body.setAttribute('data-skin', skin());
   document.body.classList.toggle('still', !S.settings.motion);
@@ -876,6 +879,7 @@ function render() {
   placeWheels();
   if (keep) { var ns = app.querySelector('.sheet'); if (ns) ns.scrollTop = keep; }
   if (tabsAt.some(Boolean)) [].forEach.call(app.querySelectorAll('.tabs'), function (t, i) { if (tabsAt[i]) t.scrollLeft = tabsAt[i]; });
+  winBind();
   if (skin() === 'kinetic') mountAtlas();
 }
 
@@ -971,7 +975,11 @@ var ACT = {
   skin: function (el) { S.settings.skin = el.dataset.v; save(); render(); },
   setLang: function (el) { S.settings.lang = el.dataset.v; save(); render(); },
   motion: function () { S.settings.motion = !S.settings.motion; save(); render(); },
-  goldRoll: function (el) { ui.rolled = ui.rolled || {}; var v = el.dataset.v; ui.rolled[v] = !ui.rolled[v]; render(); },
+  winToggle: function (el) { winToggle(el.dataset.v); },
+  winOnce: function (el) { ui.rolled = ui.rolled || {}; var v = el.dataset.v; ui.rolled[v] = !ui.rolled[v]; render(); },
+  winArrange: function () { ui.sheet = { type: 'arrange' }; render(); },
+  winStep: function (el) { winMove('today', el.dataset.v, winOrder('today', WIN_PAGES.today).indexOf(el.dataset.v) + Number(el.dataset.d)); render(); },
+  winReset: function () { S.layout = {}; save(); render(); },
   goldSet: function (el) { S.settings.goldSet = el.dataset.v; save(); render(); },
   oled: function () { S.settings.oled = !S.settings.oled; save(); render(); },
   ironMetric: function (el) { ui.ironMetric = el.dataset.v; render(); },

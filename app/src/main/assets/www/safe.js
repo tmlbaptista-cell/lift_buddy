@@ -70,6 +70,11 @@ function cleanState(d) {
     });
     if (Object.keys(dx).length) s.draft = { plan: dp.id, started: safeDate(dr.started) || Date.now(), active: typeof dr.active === 'string' && own(dx, dr.active) ? dr.active : null, ex: dx };
   }
+  // Window order and which ones are rolled up
+  var ly = d.layout && typeof d.layout === 'object' ? d.layout : {}, okKey = function (k) { return typeof k === 'string' && /^[a-z0-9_]{1,30}(:[a-z0-9_]{1,40})?$/i.test(k) && !(k in Object.prototype); };
+  s.layout = { order: {}, min: {} };
+  Object.keys(ly.order || {}).slice(0, 30).forEach(function (p) { if (okKey(p)) s.layout.order[p] = safeList(ly.order[p]).filter(okKey).slice(0, 60); });
+  Object.keys(ly.min || {}).slice(0, 200).forEach(function (k) { if (okKey(k)) s.layout.min[k] = 1; });
   var o = s.settings;
   o.skin = SKINS.some(function (k) { return k[0] === st.skin; }) ? st.skin : 'mates';
   o.motion = st.motion !== false; o.oled = !!st.oled; o.atlas = st.atlas !== false;

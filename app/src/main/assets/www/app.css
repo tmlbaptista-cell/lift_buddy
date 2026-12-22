@@ -852,3 +852,21 @@ body[data-skin="gold"] .small,body[data-skin="gold"] .kicker,body[data-skin="gol
 body[data-skin="gold"] .chip{font-size:12px!important}
 body[data-skin="gold"] .input::placeholder{color:var(--muted);opacity:1}
 body[data-skin="gold"] .tick.done{background:#23752F}
+
+/* ---------- windows: drag to reorder (windows.js) ---------- */
+.wlist{display:flex;flex-direction:column;gap:12px}
+[data-wtab]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.wlist .ggrip{touch-action:none;position:relative}
+.wlist .ggrip::after{content:"";position:absolute;inset:-13px -10px -13px -8px}   /* bigger target for a thumb */
+.sorting{gap:8px}
+.sorting .winbody{display:none}
+.sorting>*{transition:transform .16s ease}
+body.still .sorting>*{transition:none}
+.sorting>.lifted{transition:none;position:relative;z-index:6}
+.sorting>.lifted.settle{transition:transform .12s ease-out}
+body[data-skin="gold"] .sorting .gtab{width:100%;max-width:none;min-height:44px;border-bottom:1px solid var(--line);border-radius:3px}
+body[data-skin="gold"] .sorting .gtab span{flex:1}
+body[data-skin="gold"] .sorting>:not(.lifted) .gtab{background:var(--win) linear-gradient(180deg,var(--panel),var(--win));color:var(--ink)}
+body[data-skin="gold"] .sorting>.lifted .gtab{box-shadow:inset 1px 1px 0 rgba(255,255,255,.75),4px 7px 0 rgba(0,0,0,.35)}
+@keyframes dropped{0%{filter:brightness(1.25)}100%{filter:none}}
+.dropped>[data-wtab]{animation:dropped .4s ease-out}
