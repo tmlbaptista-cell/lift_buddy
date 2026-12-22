@@ -97,8 +97,6 @@ function nav(on) {
     return '<a href="#' + n[0] + '" class="' + (on === n[0] ? 'on' : '') + '"' + (on === n[0] ? ' aria-current="page"' : '') + '>' + IC[n[1]] + esc(T(n[1])) + '</a>';
   }).join('') + '</nav>';
 }
-function winOpen(title, extra) { if (skin() === 'gold') return goldOpen(title, extra); return '<section class="card win ' + (extra || '') + '"><div class="winbar"><span>' + esc(title) + '</span><span style="color:var(--accent)">■ ■ ✕</span></div><div class="winbody">'; }
-var winClose = '</div></section>';
 function backBtn(href, label) { return '<a href="' + href + '" class="btn2 icon" aria-label="' + esc(label || 'Back') + '">' + IC.back + '</a>'; }
 
 /* ---------- TODAY ---------- */
@@ -110,28 +108,26 @@ function vToday() {
   var nextList = [1, 2].map(function (k) { var q = plan(S.next + k); return 'Plan ' + q.id + ' (' + q.name + ')'; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', then ');
   var h = '<main class="screen">';
     h += '<div class="top"><span class="brand"><i aria-hidden="true"></i>' + esc(T('appName')) + '</span><span class="vchip">EP.' + String(weekNo()).padStart(2, '0') + ' READY</span><span class="spacer"></span><button class="btn2 sm" data-act="coach">💌 Coach</button><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>';
-    h += '<section class="card win vcasc pop"><div class="winbar vpink"><span>PROMPT.EXE</span><span>- □ ×</span></div><div class="winbody"><div class="row" style="gap:12px"><span class="vsmile" aria-hidden="true"><i></i><i></i></span><div class="grow">' +
-      (resting ? '<p class="small" style="font-weight:700">No date tonight…</p><h1>Plan ' + esc(p.id) + ' will wait 🌙</h1>'
-        : '<p class="small" style="font-weight:700">' + esc(T('kicker')) + '</p><h1>Plan ' + esc(p.id) + ': ' + esc(p.name) + ' <span style="color:#B8128F">♥</span></h1>') + '</div></div></div></section>';
-  // plan picker (choose a different plan for today)
-  h += '<div class="tabs" role="radiogroup" aria-label="Plan for today">' + S.plans.map(function (q, i) {
+  // week progress
+  var segs = ''; for (var k = 0; k < per; k++) segs += '<i class="' + (k < done ? 'on' : '') + '"></i>';
+  var b = '<div class="row nowrap" style="gap:12px"><span class="vsmile" aria-hidden="true"><i></i><i></i></span><div class="grow">' +
+    (resting ? '<p class="small" style="font-weight:700">No date tonight…</p><h1>Plan ' + esc(p.id) + ' will wait 🌙</h1>'
+      : '<p class="small" style="font-weight:700">' + esc(T('kicker')) + '</p><h1>Plan ' + esc(p.id) + ': ' + esc(p.name) + ' <span style="color:#B8128F">♥</span></h1>') + '</div></div>';
+  b += '<div class="tabs" role="radiogroup" aria-label="Plan for today">' + S.plans.map(function (q, i) {
     return '<button class="btn2 sm ' + (i === ((S.next % S.plans.length) + S.plans.length) % S.plans.length ? 'on' : '') + '" role="radio" aria-checked="' + (i === S.next) + '" data-act="pickPlan" data-i="' + i + '">' + esc(q.id + ' · ' + q.name) + '</button>';
   }).join('') + '</div>';
-  h += vGlance(p);
-  if (S.draft) {
-    h += '<a class="btn" href="#workout">Continue workout ▸</a>';
-  } else if (resting) {
-    h += '<button class="btn2" style="min-height:56px" data-act="toggleRest">' + esc(T('undo')) + '</button>';
-  } else {
-    h += '<div class="row"><button class="btn2" style="min-height:56px" data-act="toggleRest">' + esc(T('notToday')) + '</button><button class="btn" style="flex:1.6" data-act="start"' + (p.items.length ? '' : ' disabled') + '>' + esc(T('start')) + '</button></div>';
-  }
-  // week progress
-  var pct = Math.min(100, Math.round(done / per * 100));
-    var segs = ''; for (var k = 0; k < per; k++) segs += '<i class="' + (k < done ? 'on' : '') + '"></i>';
-    h += '<section class="card win"><div class="winbar"><span>DATES.EXE</span><span>×</span></div><div class="winbody"><div class="row"><b class="small">' + esc(T('week')).toUpperCase() + '</b><span class="spacer"></span><b class="small">' + esc(T('weekOf', { n: done, t: per })).toUpperCase() + '</b></div><div class="vsegs" role="progressbar" aria-label="Dates this week" aria-valuenow="' + done + '" aria-valuemax="' + per + '">' + segs + '</div></div></section>';
-  h += ironCalendar();
-  h += exList(p, resting);
-  h += '<div class="card small" style="padding:8px 12px;' + (skin() === 'mates' ? 'background:#8588FF' : '') + '"><b style="' + '' + '">' + esc(T('nextUp', { list: nextList })) + '</b></div>';
+  if (S.draft) b += '<a class="btn" href="#workout">Continue workout ▸</a>';
+  else if (resting) b += '<button class="btn2" style="min-height:56px" data-act="toggleRest">' + esc(T('undo')) + '</button>';
+  else b += '<div class="row nowrap"><button class="btn2" style="min-height:56px" data-act="toggleRest">' + esc(T('notToday')) + '</button><button class="btn" style="flex:1.6" data-act="start"' + (p.items.length ? '' : ' disabled') + '>' + esc(T('start')) + '</button></div>';
+  b += '<div class="row"><b class="small">' + esc(T('week')).toUpperCase() + '</b><span class="spacer"></span><b class="small">' + esc(T('weekOf', { n: done, t: per })).toUpperCase() + '</b></div><div class="vsegs" role="progressbar" aria-label="Dates this week" aria-valuenow="' + done + '" aria-valuemax="' + per + '">' + segs + '</div>' +
+    '<p class="small">' + esc(T('nextUp', { list: nextList })) + '</p>';
+  h += winList('today', [
+    ['plan', pane('today:plan', L('Tonight', 'Hoje'), b, { cls: 'vcasc' })],
+    ['summary', pane('today:summary', L('Summary', 'Resumo'), function () { return vGlance(p); })],
+    ['trend', pane('today:trend', L('Totals', 'Totais'), function () { return trendBody(false); }, { side: L('8 weeks', '8 semanas') })],
+    ['exercises', pane('today:exercises', L('Exercises', 'Exercícios'), function () { return exList(p, resting); })],
+    ['calendar', pane('today:calendar', L('Calendar', 'Calendário'), ironCalendar)]
+  ]);
   return h + '</main>' + nav('today');
 }
 function exList(p, resting) {
@@ -174,26 +170,32 @@ function vTodayKinetic() {
     '<button class="btn2 sm kcoach" data-act="coach" aria-label="Ask the coach">' + KCHAT + 'Coach</button>' +
     '<button class="btn2 icon" data-act="oled" aria-label="' + (S.settings.oled ? 'Light mode' : 'OLED black mode') + '" aria-pressed="' + !!S.settings.oled + '">' + (S.settings.oled ? '☀' : '☾') + '</button><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>';
   h += '<div><p class="kicker">' + esc(new Date().toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase()) + ' · WEEK ' + weekNo() + '</p><h1>' + (resting ? 'Rest day. Recover well.' : 'Ready to lift.') + '</h1></div>';
-  h += vGlance(p);
   // 3D atlas
-  h += '<section class="card stack" style="gap:10px"><div class="row"><div class="grow"><span class="kicker">3D ANATOMICAL ATLAS</span><h2>' + esc(g.full) + '</h2></div><div class="kseg" role="radiogroup" aria-label="Camera">' +
+  var m = '<div class="row nowrap"><h2 class="grow" style="font-size:16px">' + esc(g.full) + '</h2><div class="kseg" role="radiogroup" aria-label="Camera">' +
     [['front', 'Front'], ['back', lang() === 'pt' ? 'Trás' : 'Back'], ['orbit', '360°']].map(function (v) { var on = (ui.atlasView || 'front') === v[0]; return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-act="atlasView" data-v="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div></div>';
   var a3d = S.settings.atlas !== false;
-  h += '<div class="kstage' + (a3d ? '' : ' flat') + '">' + (a3d ? '<div id="atlas" class="kgl"></div>' + (window.THREE ? '' : '<span class="kload small muted">Loading 3D model…</span>') : '') +
+  m += '<div class="kstage' + (a3d ? '' : ' flat') + '">' + (a3d ? '<div id="atlas" class="kgl"></div>' + (window.THREE ? '' : '<span class="kload small muted">Loading 3D model…</span>') : '') +
     '<div class="kread"><span class="kdot" style="background:' + (ATLAS_COLORS[inf.status] || '#94A3B8') + '"></span><span class="grow stack" style="gap:0"><b class="small">' + esc(ptAtlas(g.name)) + '</b><span class="num muted" style="font-size:11px">' + kg(Math.round(inf.sets * 10) / 10) + ' sets this week · target ' + Math.round(inf.lo) + '–' + Math.round(inf.hi) + '</span></span><span class="num" style="text-align:right"><b style="color:' + ks[1] + ';font-size:12px">' + ks[0] + '</b><br><span class="muted" style="font-size:11px">' + (inf.last ? ago(inf.last) : '—') + '</span></span></div></div>';
-  h += '<div class="tabs" role="radiogroup" aria-label="Muscle">' + Object.keys(ATLAS_GROUPS).map(function (k) { var on = k === sel; return '<button class="btn2 sm ' + (on ? 'on' : '') + '" role="radio" aria-checked="' + on + '" data-act="atlasSel" data-v="' + k + '">' + esc(ptAtlas(ATLAS_GROUPS[k].name)) + '</button>'; }).join('') + '</div>';
-  h += '<div class="row wrap small muted" style="gap:10px">' + ['recovering', 'on', 'building', 'rest'].map(function (x) { return '<span class="row" style="gap:4px"><i class="kdot" style="background:' + (ATLAS_COLORS[x] || '#94A3B8') + '"></i>' + esc(KIN_STATUS[x][2]) + '</span>'; }).join('') + '</div></section>';
+  m += '<div class="tabs" role="radiogroup" aria-label="Muscle">' + Object.keys(ATLAS_GROUPS).map(function (k) { var on = k === sel; return '<button class="btn2 sm ' + (on ? 'on' : '') + '" role="radio" aria-checked="' + on + '" data-act="atlasSel" data-v="' + k + '">' + esc(ptAtlas(ATLAS_GROUPS[k].name)) + '</button>'; }).join('') + '</div>';
+  m += '<div class="row wrap small muted" style="gap:10px">' + ['recovering', 'on', 'building', 'rest'].map(function (x) { return '<span class="row" style="gap:4px"><i class="kdot" style="background:' + (ATLAS_COLORS[x] || '#94A3B8') + '"></i>' + esc(KIN_STATUS[x][2]) + '</span>'; }).join('') + '</div>';
   // hero
-  h += '<section class="card stack khero" style="gap:10px"><div class="row"><span class="kup"><i></i>' + (resting ? 'TOMORROW' : 'UP NEXT') + '</span><span class="spacer"></span><span class="kpill num">~' + mins + ' MIN</span></div>' +
+  var b = '<div class="row"><span class="kup"><i></i>' + (resting ? 'TOMORROW' : 'UP NEXT') + '</span><span class="spacer"></span><span class="kpill num">~' + mins + ' MIN</span></div>' +
     '<div><h2 style="font-size:22px">Plan ' + esc(p.id) + ' · ' + esc(p.name) + '</h2><p class="small muted" style="margin-top:2px">' + esc(muscles.join(' • ')) + '</p></div>';
-  h += S.draft ? '<a class="btn" href="#workout">Continue session ▸</a>' : resting ? '<button class="btn" data-act="toggleRest">' + esc(T('undo')) + '</button>' : '<button class="btn" data-act="start"' + (p.items.length ? '' : ' disabled') + '>▶ ' + esc(T('start')) + '</button>';
-  h += '<div class="row" style="justify-content:space-between">' + (!S.draft && !resting ? '<button class="link small" data-act="toggleRest">' + esc(T('notToday')) + '</button>' : '<span></span>') + '<button class="link small" data-act="coach">Ask the coach</button></div></section>';
-  h += '<div class="tabs" role="radiogroup" aria-label="Plan for today">' + S.plans.map(function (q, i) { var on = i === S.next; return '<button class="btn2 sm ' + (on ? 'on' : '') + '" role="radio" aria-checked="' + on + '" data-act="pickPlan" data-i="' + i + '">' + esc(q.id + ' · ' + q.name) + '</button>'; }).join('') + '</div>';
+  b += S.draft ? '<a class="btn" href="#workout">Continue session ▸</a>' : resting ? '<button class="btn" data-act="toggleRest">' + esc(T('undo')) + '</button>' : '<button class="btn" data-act="start"' + (p.items.length ? '' : ' disabled') + '>▶ ' + esc(T('start')) + '</button>';
+  b += '<div class="row" style="justify-content:space-between">' + (!S.draft && !resting ? '<button class="link small" data-act="toggleRest">' + esc(T('notToday')) + '</button>' : '<span></span>') + '<button class="link small" data-act="coach">Ask the coach</button></div>';
+  b += '<div class="tabs" role="radiogroup" aria-label="Plan for today">' + S.plans.map(function (q, i) { var on = i === S.next; return '<button class="btn2 sm ' + (on ? 'on' : '') + '" role="radio" aria-checked="' + on + '" data-act="pickPlan" data-i="' + i + '">' + esc(q.id + ' · ' + q.name) + '</button>'; }).join('') + '</div>';
   // weekly goal ring, then the calendar
   var C = 150.8, pct = Math.min(1, done / per);
-  h += '<section class="card stack"><div class="row"><div class="grow"><span class="small muted" style="font-weight:600">' + esc(T('week')) + '</span><div class="row" style="gap:6px;align-items:baseline"><b style="font-family:var(--display);font-size:30px">' + done + '</b><span class="num muted small">/ ' + per + ' sessions</span></div></div>' +
-    '<div style="position:relative;width:64px;height:64px"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00C896"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs><circle cx="32" cy="32" r="24" fill="none" stroke-width="5" stroke="var(--track)"/><circle cx="32" cy="32" r="24" fill="none" stroke-width="5" stroke-linecap="round" stroke="url(#kring)" stroke-dasharray="150.8" stroke-dashoffset="' + (C * (1 - pct)).toFixed(1) + '" transform="rotate(-90 32 32)"/></svg><b class="num" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px">' + Math.round(pct * 100) + '%</b></div></div>' + '</section>';
-  h += ironCalendar() + exList(p, resting);
+  b += '<div class="row nowrap"><div class="grow"><span class="small muted" style="font-weight:600">' + esc(T('week')) + '</span><div class="row" style="gap:6px;align-items:baseline"><b style="font-family:var(--display);font-size:30px">' + done + '</b><span class="num muted small">/ ' + per + ' sessions</span></div></div>' +
+    '<div style="position:relative;width:64px;height:64px"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00C896"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient></defs><circle cx="32" cy="32" r="24" fill="none" stroke-width="5" stroke="var(--track)"/><circle cx="32" cy="32" r="24" fill="none" stroke-width="5" stroke-linecap="round" stroke="url(#kring)" stroke-dasharray="150.8" stroke-dashoffset="' + (C * (1 - pct)).toFixed(1) + '" transform="rotate(-90 32 32)"/></svg><b class="num" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px">' + Math.round(pct * 100) + '%</b></div></div>';
+  h += winList('today', [
+    ['plan', pane('today:plan', L('Today', 'Hoje'), b)],
+    ['summary', pane('today:summary', L('Summary', 'Resumo'), function () { return vGlance(p); })],
+    ['body', pane('today:body', L('Muscles', 'Músculos'), m)],
+    ['trend', pane('today:trend', L('Totals', 'Totais'), function () { return trendBody(false); }, { side: L('8 weeks', '8 semanas') })],
+    ['exercises', pane('today:exercises', L('Exercises', 'Exercícios'), function () { return exList(p, resting); })],
+    ['calendar', pane('today:calendar', L('Calendar', 'Calendário'), ironCalendar)]
+  ]);
   return h + '</main>' + nav('today');
 }
 function ago(t) { var d = Math.round((new Date(dayKey()).getTime() - new Date(dayKey(t)).getTime()) / 864e5); return d <= 0 ? 'trained today' : d === 1 ? 'yesterday' : d + 'd ago'; }
@@ -239,24 +241,23 @@ function startWorkout() {
 }
 function vWorkout() {
   var d = S.draft; if (!d) { location.hash = '#today'; return ''; }
-  var p = curPlan(), items = p.items.filter(function (it) { return d.ex[it.ex]; });
+  var p = curPlan(), items = workoutItems(p, d);
   var savedN = items.filter(function (it) { return d.ex[it.ex].saved || d.ex[it.ex].skipped; }).length;
   var pct = items.length ? Math.round(savedN / items.length * 100) : 0;
   var h = '<main class="screen nonav">';
   h += '<div class="top">' + backBtn('#today', 'Back to Today') + '<div class="bar grow" role="progressbar" aria-label="Exercises saved" aria-valuenow="' + savedN + '" aria-valuemax="' + items.length + '"><i style="width:' + pct + '%"></i></div><b class="num">' + savedN + '/' + items.length + '</b><button class="btn2" data-act="coach">' + IC.spark + ' ' + esc(T('coach')) + '</button></div>';
-  if (skin() === 'iron') h += ironTimer();
-  items.forEach(function (it, idx) {
-    var de = d.ex[it.ex], e = S.exercises[it.ex] || {};
+  if (skin() === 'iron') h += pane('workout:timer', L('Workout timer', 'Tempo de treino'), ironTimer, { cls: 'isage', fixed: true, once: true });
+  h += winList('workout', items.map(function (it) {
+    var de = d.ex[it.ex], e = S.exercises[it.ex] || {}, key = 'workout:' + it.ex, nm = exName(it.ex);
     if (de.saved || de.skipped) {
-      var sum = de.skipped ? 'skipped' : de.sets.filter(function (s) { return s.done; }).map(function (s) { return kg(s.kg) + '×' + s.reps; }).join('  ');
-      h += '<div class="card row" style="padding:8px 12px;opacity:.9"><span class="chip ' + (de.skipped ? '' : 'up') + '">' + (de.skipped ? '–' : '✓') + '</span><span class="grow stack" style="gap:0"><b>' + esc(e.name) + '</b><span class="small num muted">' + esc(sum) + '</span></span>' + (de.skipped ? '<button class="link small" data-act="unskip" data-ex="' + it.ex + '">undo</button>' : '') + '</div>';
-    } else if (d.active === it.ex) {
-      h += activeCard(it, de, e, idx) + restBar();
-    } else {
-      var started = de.sets.filter(function (s) { return s.done; }).length;
-      h += '<div class="card row" style="padding:6px 8px 6px 12px"><button class="grow stack rowbtn" style="gap:0" data-act="activate" data-ex="' + it.ex + '" aria-label="Open ' + esc(e.name) + '"><b>' + esc(e.name) + '</b><span class="small num muted">' + esc(rx(it)) + (started ? ' · ' + started + ' ✓ unsaved' : '') + '</span></button>' + myoChip(it.ex, de.myo) + dotsBtn(it.ex) + '</div>';
+      var sum = de.sets.filter(function (s) { return s.done; }).map(function (s) { return kg(s.kg) + '×' + s.reps; }).join('  ');
+      return [it.ex, pane(key, nm, de.skipped ? '<p class="small muted">' + L('Skipped today.', 'Saltado hoje.') + '</p>' : '<p class="num">' + esc(sum) + '</p>' + (de.note ? '<p class="small muted">' + esc(de.note) + '</p>' : ''),
+        { once: true, shut: true, cls: 'wdone', under: de.skipped ? L('skipped', 'saltado') : '✓ ' + sum, extra: de.skipped ? '<button class="btn2 sm" data-act="unskip" data-ex="' + esc(it.ex) + '">undo</button>' : '' })];
     }
-  });
+    if (d.active === it.ex) return [it.ex, pane(key, nm, activeCard(it, de, e), { once: true, cls: 'hot', after: restBar() })];
+    var started = de.sets.filter(function (s) { return s.done; }).length;
+    return [it.ex, pane(key, nm, '', { act: 'activate', ex: it.ex, under: (started ? started + ' ✓ · ' : '') + it.setsMin + '×' + it.repLo + '–' + it.repHi + ' · ' + kg(it.kg) + ' kg' })];
+  }));
   var act = d.active && d.ex[d.active] && !d.ex[d.active].saved ? d.active : null;
   if (act) {
     var any = d.ex[act].sets.some(function (s) { return s.done; });
@@ -275,13 +276,13 @@ function restBar() {
   var left = Math.max(0, Math.ceil((ui.rest.end - Date.now()) / 1000));
   return '<div class="restbar" role="timer"><i class="rfill" id="restF" style="transform:scaleX(' + Math.max(0, Math.min(1, (ui.rest.end - Date.now()) / ui.rest.total)).toFixed(4) + ')"></i><span class="grow" style="font-weight:700">' + esc(T('restTitle')) + '</span><span class="t" id="restT">' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + '</span><button class="btn2 sm" data-act="restAdd">+30s</button><button class="btn2 sm" data-act="restSkip">Skip</button></div>';
 }
-function activeCard(it, de, e, idx) {
+/* What's inside the current exercise's window. */
+function activeCard(it, de, e) {
   var last = lastEntry(it.ex), doneN = de.sets.filter(function (s) { return s.done; }).length;
   var curI = de.sets.findIndex(function (s) { return !s.done; });
   var status = doneN < it.setsMin ? T('setOf', { n: doneN + 1, min: it.setsMin }) : (doneN < it.setsMax ? T('oneMore', { n: doneN, max: it.setsMax }) : T('allDone'));
   if (de.myo) status = doneN === 0 ? 'Activation set: ' + it.repLo + '–' + it.repHi + ' reps, 1–2 short of failure.' : curI > 0 ? 'Mini-set ' + curI + ': 3–5 reps after ' + MYO_REST + ' s rest. Stop when you get fewer than 3.' : 'Myo-reps done. Save it.';
-  var h = winOpen('challenge_' + String(idx + 1).padStart(2, '0') + '.exe', 'hot');
-  h += '<div class="row"><span class="grow stack" style="gap:2px"><h2 style="font-size:' + '22px' + '">' + esc(e.name) + '</h2><span class="small muted num">' + esc(rx(it)) + '</span></span><a class="btn2 icon" href="#how/' + esc(it.ex) + '" aria-label="How to do ' + esc(e.name) + '">?</a>' + dotsBtn(it.ex) + '</div>';
+  var h = '<div class="row nowrap"><span class="grow stack" style="gap:2px">' + (skin() === 'mates' ? '<h2 style="font-size:22px">' + esc(e.name) + '</h2>' : '') + '<span class="small muted num">' + esc(rx(it)) + '</span></span><a class="btn2 icon" href="#how/' + esc(it.ex) + '" aria-label="How to do ' + esc(e.name) + '">?</a>' + dotsBtn(it.ex) + '</div>';
   h += '<div class="row"><span class="grow small muted">' + esc(it.tag === 'up' ? 'You hit the top of the range last time: weight went up.' : it.tag === 'deload' ? 'Lighter today. Build back up.' : last ? 'Last time: ' + last.sets.map(function (s) { return kg(s.kg) + '×' + s.reps; }).join(', ') : 'First time. Pick a weight you can do ' + it.repLo + '–' + it.repHi + ' clean reps with.') + '</span>' +
     '<button class="btn2 icon" data-act="kgStep" data-d="-1" aria-label="Lighter">−</button><button class="btn2 icon" data-act="kgStep" data-d="1" aria-label="Heavier">+</button></div>' +
     '<div class="row"><button class="myo ' + (de.myo ? 'on' : '') + '" role="switch" aria-checked="' + !!de.myo + '" data-act="myo"><span class="myok">' + (de.myo ? 'ON' : 'OFF') + '</span>Myo-reps</button><span class="small muted grow">' + (de.myo ? 'Activation set, then mini-sets with ' + MYO_REST + ' s rest.' : 'Turn on for a fast high-effort finish.') + '</span></div>';
@@ -298,7 +299,7 @@ function activeCard(it, de, e, idx) {
   h += '</div><div class="row"><button class="btn2 sm" data-act="addSet">' + (de.myo ? '+ mini-set' : '+ set') + '</button>' + (de.sets.length > 1 && !de.sets[de.sets.length - 1].done ? '<button class="btn2 sm" data-act="rmSet">− set</button>' : '') + '</div>';
   h += '<div class="status" role="status">' + '' + esc(status) + '' + '</div>';
   h += '<input class="input" style="height:40px;font-size:14px" placeholder="Add a note (seat height, how it felt…)" aria-label="Note" data-in="note" value="' + esc(de.note) + '">';
-  return h + winClose;
+  return h;
 }
 function tick(i) {
   var d = S.draft, de = d.ex[d.active], s = de.sets[i];
@@ -333,7 +334,8 @@ function saveExercise() {
   } else if (missed) { setItem(it, used, 'hold', before); }
   else { setItem(it, used, 'reps', before); }
   ui.rest = null;
-  var nextIt = p.items.filter(function (x) { return d.ex[x.ex] && !d.ex[x.ex].saved && !d.ex[x.ex].skipped; })[0];
+  ui.once = {};
+  var nextIt = workoutItems(p, d).filter(function (x) { return d.ex[x.ex] && !d.ex[x.ex].saved && !d.ex[x.ex].skipped; })[0];
   d.active = nextIt ? nextIt.ex : null;
   save(); render(); window.scrollTo(0, 0);
 }
@@ -379,41 +381,50 @@ function vStats() {
   var rows = Object.keys(MUSCLES).filter(function (m) { return cur[m] || prev[m]; }).sort(function (a, b) { return cur[b] - cur[a]; });
   var h = '<main class="screen"><div class="top"><div class="grow"><span class="pill">' + 'WEEK ' + weekNo() + '</span></div><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>';
   h += '<h1>' + esc(T('statsTitle')) + '</h1>';
-  if (skin() === 'iron') h += ironLoad() + ironCalendar();
-  h += winOpen('sets_per_muscle.exe') + '<div class="row"><h2 class="grow">' + esc(T('setsWeek')) + '</h2><a class="btn2 sm" href="#volume">Plan + optimize ›</a></div>';
-  if (!rows.length) h += '<p class="muted small">No sets logged this week yet. Finish a workout and they show up here.</p>';
+  var w = [
+    ['trend', pane('stats:trend', L('Totals', 'Totais'), function () { return trendBody(true); })],
+    ['lift', pane('stats:lift', L('Exercise progress', 'Progresso por exercício'), liftBody)]
+  ], b = '';
+  if (skin() === 'iron') w.push(['load', pane('stats:load', L('Training load', 'Carga de treino'), ironLoad, { cls: 'icoral', side: L('this week', 'semana') })], ['calendar', pane('stats:calendar', L('Attendance', 'Presenças'), ironCalendar, { cls: 'icyan' })]);
+  // sets per muscle
+  if (!rows.length) b += '<p class="muted small">No sets logged this week yet. Finish a workout and they show up here.</p>';
   rows.forEach(function (m) {
     var c = cur[m], pv = prev[m], up = c >= pv;
-    h += '<div style="display:grid;grid-template-columns:96px 1fr 34px 44px;gap:6px;align-items:center"><b class="small">' + esc(m) + '</b><div class="bar" style="height:12px"><i style="width:' + Math.min(100, c * 5) + '%"></i></div><b class="num" style="text-align:right">' + kg(c) + '</b><span class="small num" style="color:' + (up ? 'var(--muted)' : 'var(--bad)') + '">' + (up ? '▲' : '▼') + kg(pv) + '</span></div>';
+    b += '<div style="display:grid;grid-template-columns:96px 1fr 34px 44px;gap:6px;align-items:center"><b class="small">' + esc(m) + '</b><div class="bar" style="height:12px"><i style="width:' + Math.min(100, c * 5) + '%"></i></div><b class="num" style="text-align:right">' + kg(c) + '</b><span class="small num" style="color:' + (up ? 'var(--muted)' : 'var(--bad)') + '">' + (up ? '▲' : '▼') + kg(pv) + '</span></div>';
   });
-  h += '<span class="small muted">Main muscle = 1 set, helpers = ½. ▲▼ = last week.</span>' + winClose;
+  b += '<span class="small muted">Main muscle = 1 set, helpers = ½. ▲▼ = last week.</span>';
+  b += '<a class="btn2" href="#volume">Plan + optimize ›</a>';
+  w.push(['muscles', pane('stats:muscles', T('setsWeek'), b)]);
   // bodyweight
+  b = '';
   var bw = S.bodyweight.slice(-12), latest = bw[bw.length - 1];
-  h += '<section class="card stack"><div class="row"><h2 class="grow">' + esc(T('bw')) + '</h2>' + (bw.length > 1 ? '<span class="chip">' + (latest.kg <= bw[0].kg ? '▼ ' : '▲ ') + kg(Math.abs(latest.kg - bw[0].kg)) + ' kg</span>' : '') + '</div>';
+  var side = bw.length > 1 ? (latest.kg <= bw[0].kg ? '▼ ' : '▲ ') + kg(Math.abs(latest.kg - bw[0].kg)) + ' kg' : '';
   if (bw.length) {
     var mn = Math.min.apply(null, bw.map(function (b) { return b.kg; })), mx = Math.max.apply(null, bw.map(function (b) { return b.kg; })), rg = (mx - mn) || 1;
     var pts = bw.map(function (b, i) { return (bw.length === 1 ? 100 : i / (bw.length - 1) * 196 + 2).toFixed(1) + ',' + (40 - (b.kg - mn) / rg * 34).toFixed(1); }).join(' ');
-    h += '<div class="row" style="gap:12px"><span class="num" style="font-size:34px;font-weight:800;line-height:1;white-space:nowrap">' + kg(latest.kg) + '<span style="font-size:17px"> kg</span></span><svg class="bwline" viewBox="0 0 200 46" role="img" aria-label="Bodyweight over the last ' + bw.length + ' weigh-ins"><polyline points="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+    b += '<div class="row" style="gap:12px"><span class="num" style="font-size:34px;font-weight:800;line-height:1;white-space:nowrap">' + kg(latest.kg) + '<span style="font-size:17px"> kg</span></span><svg class="bwline" viewBox="0 0 200 46" role="img" aria-label="Bodyweight over the last ' + bw.length + ' weigh-ins"><polyline points="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
   }
-  h += '<div class="row"><label class="grow"><span class="hidden">Today\'s bodyweight in kg</span><input class="input" id="bwIn" type="number" inputmode="decimal" step="0.1" placeholder="today (kg)…" aria-label="Today\'s bodyweight in kg"></label><button class="btn2" data-act="saveBw">Save</button></div></section>';
+  b += '<div class="row"><label class="grow"><span class="hidden">Today\'s bodyweight in kg</span><input class="input" id="bwIn" type="number" inputmode="decimal" step="0.1" placeholder="today (kg)…" aria-label="Today\'s bodyweight in kg"></label><button class="btn2" data-act="saveBw">Save</button></div>';
+  w.push(['bodyweight', pane('stats:bodyweight', T('bw'), b, { side: side })]);
   // changes
-  h += '<section class="stack"><h2>' + esc(T('changes')) + '</h2>';
-  if (!S.changes.length) h += '<p class="muted small">Weight changes appear here after your workouts.</p>';
+  b = '';
+  if (!S.changes.length) b += '<p class="muted small">Weight changes appear here after your workouts.</p>';
   S.changes.slice(0, 5).forEach(function (c) {
     var t = { up: ['Hit the top of the range: heavier next time', 'up'], deload: ['Taking it lighter for a bit', 'down'], retry: ['One more try at this weight', 'down'], hold: ['Missed reps: same weight', ''], reps: ['Same weight, more reps', ''], coach: ['Changed by the coach', 'hot'] }[c.tag] || ['', ''];
-    h += '<div class="card row" style="padding:8px 12px"><span class="grow stack" style="gap:0"><b>' + esc(exName(c.ex)) + '</b><span class="small muted">' + esc(t[0]) + '</span></span><span class="chip ' + t[1] + ' num">' + kg(c.from) + '→' + kg(c.to) + '</span></div>';
+    b += '<div class="card row" style="padding:8px 12px"><span class="grow stack" style="gap:0"><b>' + esc(exName(c.ex)) + '</b><span class="small muted">' + esc(t[0]) + '</span></span><span class="chip ' + t[1] + ' num">' + kg(c.from) + '→' + kg(c.to) + '</span></div>';
   });
-  h += '</section>';
+  w.push(['changes', pane('stats:changes', T('changes'), b)]);
   // history
-  h += '<section class="stack"><h2>History</h2>';
-  if (!S.sessions.length) h += '<p class="muted small">No workouts yet.</p>';
+  b = '';
+  if (!S.sessions.length) b += '<p class="muted small">No workouts yet.</p>';
   S.sessions.slice(-8).reverse().forEach(function (s) {
     var n = s.entries.reduce(function (a, e) { return a + e.sets.length; }, 0);
-    h += '<details class="card"><summary style="cursor:pointer;font-weight:800">' + esc(new Date(s.date).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' })) + ' · Plan ' + esc(s.plan) + ' · ' + n + ' sets</summary><div class="stack" style="margin-top:8px">' +
+    b += '<details class="card"><summary style="cursor:pointer;font-weight:800">' + esc(new Date(s.date).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' })) + ' · Plan ' + esc(s.plan) + ' · ' + n + ' sets</summary><div class="stack" style="margin-top:8px">' +
       s.entries.map(function (e) { return '<div class="small"><b>' + esc(exName(e.ex)) + '</b> <span class="num muted">' + esc(e.sets.map(function (x) { return kg(x.kg) + '×' + x.reps; }).join('  ')) + '</span>' + (e.note ? '<br><span class="muted">' + esc(e.note) + '</span>' : '') + '</div>'; }).join('') +
       '<button class="link small" data-act="delSession" data-id="' + s.id + '" style="align-self:flex-start;color:var(--bad)">Delete this workout</button></div></details>';
   });
-  return h + '</section></main>' + nav('stats');
+  w.push(['history', pane('stats:history', L('History', 'Histórico'), b)]);
+  return h + winList('stats', w) + '</main>' + nav('stats');
 }
 
 /* ---------- VOLUME ---------- */
@@ -435,27 +446,28 @@ function vVolume() {
   var h = '<main class="screen"><div class="top">' + backBtn('#stats') + '<h1 class="grow">Muscle volume</h1></div>';
   h += '<p class="small muted">Planned sets per week from your plans × ' + S.settings.perWeek + ' workouts a week. Target 10–20 (aim 12), less for traps, lower back and abs. Main muscle 1 set, helpers ½.</p>';
   h += '<div class="card row"><b class="grow">' + inRange + ' of ' + Object.keys(MUSCLES).length + ' muscles in range</b></div>';
+  var w = [], b = '';
   if (low.length) {
-    h += '<section class="stack"><h2>Suggestions</h2>';
     low.slice(0, 4).forEach(function (m) {
       var inPlans = {}; S.plans.forEach(function (p) { p.items.forEach(function (it) { inPlans[it.ex] = 1; }); });
       var cand = Object.keys(S.exercises).filter(function (id) { return S.exercises[id].primary.indexOf(m) >= 0 && !inPlans[id]; })[0];
       var target = bestPlanFor(m);
-      h += '<div class="card stack" style="gap:4px"><b>' + esc(m) + ': ' + kg(Math.round(v[m] * 10) / 10) + ' of ' + MUSCLES[m][1] + ' sets a week</b>' +
+      b += '<div class="card stack" style="gap:4px"><b>' + esc(m) + ': ' + kg(Math.round(v[m] * 10) / 10) + ' of ' + MUSCLES[m][1] + ' sets a week</b>' +
         (cand ? '<span class="small muted">Add ' + esc(exName(cand)) + ' to Plan ' + esc(target.id) + ' (' + esc(target.name) + ').</span><button class="btn2 sm" style="align-self:flex-start" data-act="addSugg" data-ex="' + cand + '" data-plan="' + esc(target.id) + '">Add to Plan ' + esc(target.id) + '</button>'
           : '<span class="small muted">Add sets to exercises that train it under Plans.</span>') + '</div>';
     });
-    h += '</section>';
+    w.push(['sugg', pane('volume:sugg', L('Suggestions', 'Sugestões'), b)]);
   }
-  ['Lower body', 'Upper body'].forEach(function (g, gi) {
-    h += '<h2>' + g + '</h2>';
+  ['lower', 'upper'].forEach(function (g, gi) {
+    b = '';
     Object.keys(MUSCLES).filter(function (m) { return (LOWER.indexOf(m) >= 0) === (gi === 0); }).forEach(function (m) {
       var t = MUSCLES[m], val = v[m], pc = function (x) { return Math.min(100, x / 24 * 100); };
       var col = val < t[0] ? 'var(--warn)' : val > t[2] ? 'var(--muted)' : 'var(--good)';
-      h += '<div class="card" style="padding:8px 12px;box-shadow:none" role="img" aria-label="' + esc(m + ': ' + kg(Math.round(val * 10) / 10) + ' sets a week, target ' + t[0] + '–' + t[2]) + '"><div class="row"><b class="grow small">' + esc(m) + '</b><span class="num small">' + kg(Math.round(val * 10) / 10) + ' sets</span></div><div class="vbar" style="margin-top:4px"><span class="band" style="left:' + pc(t[0]) + '%;width:' + (pc(t[2]) - pc(t[0])) + '%"></span><span class="fill" style="width:' + pc(val) + '%;background:' + col + '"></span><span class="tick" style="left:' + pc(t[1]) + '%"></span></div></div>';
+      b += '<div class="card" style="padding:8px 12px;box-shadow:none" role="img" aria-label="' + esc(m + ': ' + kg(Math.round(val * 10) / 10) + ' sets a week, target ' + t[0] + '–' + t[2]) + '"><div class="row"><b class="grow small">' + esc(m) + '</b><span class="num small">' + kg(Math.round(val * 10) / 10) + ' sets</span></div><div class="vbar" style="margin-top:4px"><span class="band" style="left:' + pc(t[0]) + '%;width:' + (pc(t[2]) - pc(t[0])) + '%"></span><span class="fill" style="width:' + pc(val) + '%;background:' + col + '"></span><span class="tick" style="left:' + pc(t[1]) + '%"></span></div></div>';
     });
+    w.push([g, pane('volume:' + g, gi ? L('Upper body', 'Parte superior') : L('Lower body', 'Parte inferior'), b)]);
   });
-  return h + '</main>' + nav('stats');
+  return h + winList('volume', w) + '</main>' + nav('stats');
 }
 function bestPlanFor(m) {
   var best = S.plans[0], score = -1;
@@ -476,29 +488,30 @@ function vPlans() {
   var h = '<main class="screen"><div class="top"><h1 class="grow">Plans</h1><button class="btn2 sm" data-act="importOpen">Paste a plan</button><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>';
   h += '<div class="tabs" role="tablist">' + S.plans.map(function (q, k) { return '<button class="btn2 sm ' + (k === i ? 'on' : '') + '" role="tab" aria-selected="' + (k === i) + '" data-act="planTab" data-i="' + k + '">' + esc(q.id + ' · ' + q.name) + (k === S.next ? ' ★' : '') + '</button>'; }).join('') + '<button class="btn2 sm" data-act="addPlan">+ plan</button></div>';
   if (!p) return h + '</main>' + nav('plans');
-  h += '<div class="row"><label class="field grow">Plan name<input class="input" data-in="planName" value="' + esc(p.name) + '"></label></div>';
-  h += '<p class="small muted">Rotation: ' + S.plans.map(function (q) { return q.id; }).join(' → ') + ' → repeat. ★ = next up.' + (i !== S.next ? ' <button class="link small" data-act="makeNext" data-i="' + i + '">Make Plan ' + esc(p.id) + ' next</button>' : '') + '</p>';
-  h += '<ul class="list">' + p.items.map(function (it, k) {
-    return '<li class="card stack" style="gap:6px"><div class="row"><b class="grow">' + esc(exName(it.ex)) + '</b><button class="btn2 sm" data-act="mv" data-k="' + k + '" data-d="-1" aria-label="Move up"' + (k ? '' : ' disabled') + '>↑</button><button class="btn2 sm" data-act="mv" data-k="' + k + '" data-d="1" aria-label="Move down"' + (k < p.items.length - 1 ? '' : ' disabled') + '>↓</button><button class="btn2 sm" data-act="rmItem" data-k="' + k + '" aria-label="Remove ' + esc(exName(it.ex)) + '">✕</button></div>' +
-      '<div class="grid4">' + [['setsMin', 'Sets min'], ['setsMax', 'Sets max'], ['repLo', 'Reps low'], ['repHi', 'Reps high']].map(function (f) {
+  h += pane('plans:details', L('Plan ', 'Plano ') + p.id, '<label class="field">Plan name<input class="input" data-in="planName" value="' + esc(p.name) + '"></label>' +
+    '<p class="small muted">Rotation: ' + S.plans.map(function (q) { return q.id; }).join(' → ') + ' → repeat. ★ = next up.' + (i !== S.next ? ' <button class="link small" data-act="makeNext" data-i="' + i + '">Make Plan ' + esc(p.id) + ' next</button>' : '') + '</p>' +
+    (S.plans.length > 1 ? '<button class="link small" style="color:var(--bad);align-self:flex-start" data-act="delPlan" data-i="' + i + '">Delete Plan ' + esc(p.id) + '</button>' : ''), { fixed: true });
+  // One window per exercise. Dragging them changes the plan's order.
+  h += winList('plans', p.items.map(function (it, k) {
+    return [it.ex, pane('plans:' + it.ex, exName(it.ex), function () {
+      return '<div class="grid4">' + [['setsMin', 'Sets min'], ['setsMax', 'Sets max'], ['repLo', 'Reps low'], ['repHi', 'Reps high']].map(function (f) {
         return '<label class="field small" style="font-size:11px">' + f[1] + '<input class="mini" type="number" inputmode="numeric" data-in="item" data-k="' + k + '" data-f="' + f[0] + '" value="' + it[f[0]] + '"></label>';
-      }).join('') + '</div><label class="row small" style="font-weight:700;gap:8px"><input type="checkbox" data-in="itemMyo" data-k="' + k + '"' + (it.myo ? ' checked' : '') + '> Myo-reps (activation set + ' + MYO_MINIS + ' mini-sets)</label><label class="field" style="font-size:11px">Next weight (kg)<input class="mini" style="text-align:left;padding:0 10px" type="number" inputmode="decimal" step="any" data-in="item" data-k="' + k + '" data-f="kg" value="' + kg(it.kg) + '"></label></li>';
-  }).join('') + '</ul>';
-  h += addPanel(p);
-  if (S.plans.length > 1) h += '<button class="link small" style="color:var(--bad);align-self:flex-start" data-act="delPlan" data-i="' + i + '">Delete Plan ' + esc(p.id) + '</button>';
-  return h + '</main>' + nav('plans');
+      }).join('') + '</div><label class="row small" style="font-weight:700;gap:8px"><input type="checkbox" data-in="itemMyo" data-k="' + k + '"' + (it.myo ? ' checked' : '') + '> Myo-reps (activation set + ' + MYO_MINIS + ' mini-sets)</label>' +
+        '<div class="row nowrap" style="align-items:flex-end"><label class="field grow" style="font-size:11px">Next weight (kg)<input class="mini" style="text-align:left;padding:0 10px" type="number" inputmode="decimal" step="any" data-in="item" data-k="' + k + '" data-f="kg" value="' + kg(it.kg) + '"></label><button class="btn2 sm" style="min-height:40px" data-act="rmItem" data-k="' + k + '" aria-label="Remove ' + esc(exName(it.ex)) + '">' + L('Remove', 'Remover') + '</button></div>';
+    }, winRolled('plans:' + it.ex) ? { side: it.setsMin + '×' + it.repLo + '–' + it.repHi } : {})];
+  }));
+  return h + addPanel(p) + '</main>' + nav('plans');
 }
 
 /* Add exercise: closed by default. Opens to muscle groups, each group opens to its exercises. */
 function exMatches(id, q) { var e = S.exercises[id]; return (e.name + ' ' + exName(id) + ' ' + e.primary.concat(e.secondary).map(function (m) { return m + ' ' + (lang() === 'pt' ? trText(m) : ''); }).join(' ')).toLowerCase().indexOf(q.trim().toLowerCase()) >= 0; }
 function exSorted() { return Object.keys(S.exercises).sort(function (a, b) { return exName(a).localeCompare(exName(b)); }); }
 function addPanel(p) {
-  var open = !!ui.addOpen, h = '<button class="btn2" data-act="addToggle" aria-expanded="' + open + '">' + (open ? 'Close list' : '+ Add exercise') + '</button>';
-  if (!open) return h;
+  if (!ui.addOpen) return '<button class="btn2" data-act="addToggle" aria-expanded="false">+ Add exercise</button>';
   var all = exSorted(), row = function (id) {
     return '<li class="row" style="min-height:48px"><span class="grow">' + esc(exName(id)) + '</span>' + (itemOf(p, id) ? '<span class="chip up">✓ In plan</span>' : '<button class="btn2 sm" data-act="addItem" data-ex="' + esc(id) + '" aria-label="Add ' + esc(exName(id)) + '">Add</button>') + '</li>';
   };
-  h += '<section class="card stack" style="gap:4px"><input class="input" type="search" placeholder="Search exercise or muscle…" aria-label="Search exercises" data-in="addQ" value="' + esc(ui.addQ) + '">';
+  var h = '<input class="input" type="search" placeholder="Search exercise or muscle…" aria-label="Search exercises" data-in="addQ" value="' + esc(ui.addQ) + '">';
   if (ui.addQ.trim()) {
     var hits = all.filter(function (id) { return exMatches(id, ui.addQ); });
     h += hits.length ? '<ul class="list" style="gap:0">' + hits.map(row).join('') + '</ul>' : '<p class="small muted">No exercise found.</p>';
@@ -508,7 +521,7 @@ function addPanel(p) {
     h += '<button class="row rowbtn" style="min-height:48px;width:100%" data-act="addMuscle" data-v="' + esc(m) + '" aria-expanded="' + on + '"><b class="grow">' + esc(m) + '</b><span class="small muted num">' + ids.length + '</span><b aria-hidden="true">' + (on ? '▴' : '▾') + '</b></button>';
     if (on) h += '<ul class="list" style="gap:0;padding-left:14px">' + ids.map(row).join('') + '</ul>';
   });
-  return h + '<a class="link small" style="padding:10px 0" href="#ex/new">Create a new exercise</a></section>';
+  return pane('plans:add', L('Add exercise', 'Adicionar exercício'), h + '<a class="link small" style="padding:10px 0" href="#ex/new">Create a new exercise</a>', { fixed: true, once: true, extra: '<button class="btn2 sm" data-act="addToggle" aria-expanded="true">Close list</button>' });
 }
 
 /* ---------- EXERCISE DATABASE: opened from Settings ---------- */
@@ -516,78 +529,90 @@ function vLibrary() {
   var ids = exSorted().filter(function (id) { return exMatches(id, ui.libQ); });
   var h = '<main class="screen nonav"><div class="top">' + backBtn('#settings', 'Back to Settings') + '<h1 class="grow">Exercise database</h1><a class="btn2" href="#ex/new">+ New</a></div>';
   h += '<input class="input" type="search" placeholder="Search exercise or muscle…" aria-label="Search exercises" data-in="libQ" value="' + esc(ui.libQ) + '">';
-  h += '<ul class="list">' + ids.map(function (id) {
-    var e = S.exercises[id];
-    return '<li><a class="card exrow" style="color:inherit;text-decoration:none" href="#ex/' + esc(id) + '"><span class="av">' + esc(exName(id).charAt(0)) + '</span><span class="grow stack" style="gap:0"><b>' + esc(e.name) + '</b><span class="small muted">' + esc(e.primary.join(', ') + (e.secondary.length ? ' · ' + e.secondary.join(', ') : '')) + '</span></span><b aria-hidden="true">›</b></a></li>';
-  }).join('') + '</ul>';
-  return h + '</main>';
+  var rows = function (list) {
+    return '<ul class="list">' + list.map(function (id) {
+      var e = S.exercises[id];
+      return '<li><a class="card exrow" style="color:inherit;text-decoration:none" href="#ex/' + esc(id) + '"><span class="av">' + esc(exName(id).charAt(0)) + '</span><span class="grow stack" style="gap:0"><b>' + esc(e.name) + '</b><span class="small muted">' + esc(e.primary.join(', ') + (e.secondary.length ? ' · ' + e.secondary.join(', ') : '')) + '</span></span><b aria-hidden="true">›</b></a></li>';
+    }).join('') + '</ul>';
+  };
+  if (ui.libQ.trim()) return h + pane('library:found', L('Results', 'Resultados'), ids.length ? rows(ids) : '<p class="small muted">No exercise found.</p>', { fixed: true, once: true, side: String(ids.length) }) + '</main>';
+  var w = [];
+  Object.keys(MUSCLES).forEach(function (m) {
+    var mine = ids.filter(function (id) { return S.exercises[id].primary[0] === m; }), key = m.toLowerCase().replace(/[^a-z]+/g, '_');
+    if (mine.length) w.push([key, pane('library:' + key, lang() === 'pt' ? trText(m) : m, function () { return rows(mine); }, { shut: true, side: String(mine.length) })]);
+  });
+  return h + winList('library', w) + '</main>';
 }
 /* Read-only page for the workout screen: how to do it and the last sessions. */
 function vHowTo(id) {
   var e = S.exercises[id]; if (!e) { location.hash = '#today'; return ''; }
-  return '<main class="screen nonav"><div class="top">' + backBtn(S.draft ? '#workout' : '#today') + '<h1 class="grow">' + esc(e.name) + '</h1></div>' +
-    '<section class="card stack"><h2>How to</h2><p>' + esc(e.tip || 'No notes yet. Add them in Settings › Exercise database.') + '</p><p class="small muted">' + esc(e.primary.concat(e.secondary).join(', ')) + '</p></section>' + lastSessions(id) + '</main>';
+  return '<main class="screen nonav"><div class="top">' + backBtn(S.draft ? '#workout' : '#today') + '<h1 class="grow">' + esc(e.name) + '</h1></div>' + winList('exercise', [
+    ['howto', pane('exercise:howto', L('How to', 'Como fazer'), '<p>' + esc(e.tip || 'No notes yet. Add them in Settings › Exercise database.') + '</p><p class="small muted">' + esc(e.primary.concat(e.secondary).join(', ')) + '</p>')],
+    ['sessions', lastSessions(id)]
+  ]) + '</main>';
 }
 function lastSessions(id) {
   var hist = []; for (var k = 0; k < 5; k++) { var le = lastEntry(id, k); if (le) hist.push(le); }
-  return '<section class="stack"><h2>Last sessions</h2>' + (hist.length ? hist.map(function (x) { return '<div class="card small num" style="padding:8px 12px;box-shadow:none">' + esc(x.sets.map(function (s) { return kg(s.kg) + '×' + s.reps; }).join('  ')) + '</div>'; }).join('') : '<p class="small muted">Not trained yet.</p>') + '</section>';
+  return pane('exercise:sessions', L('Last sessions', 'Últimas sessões'), hist.length ? hist.map(function (x) { return '<div class="card small num" style="padding:8px 12px;box-shadow:none">' + esc(x.sets.map(function (s) { return kg(s.kg) + '×' + s.reps; }).join('  ')) + '</div>'; }).join('') : '<p class="small muted">Not trained yet.</p>');
 }
 function vExercise(id) {
   var isNew = id === 'new', e = isNew ? { name: '', primary: ['Chest'], secondary: [], kind: 'compound', repLo: 8, repHi: 12, startKg: 20, step: 2.5, tip: '', custom: true, equip: 'barbell' } : S.exercises[id];
   if (!e) { location.hash = '#library'; return ''; }
   var h = '<main class="screen nonav"><div class="top">' + backBtn(ui.exBack || '#library') + '<h1 class="grow">' + esc(isNew ? 'New exercise' : e.name) + '</h1></div>';
-  if (!isNew && e.tip) h += '<section class="card stack"><h2>How to</h2><p>' + esc(e.tip) + '</p></section>';
-  h += '<form class="card stack" data-form="ex" data-id="' + esc(id) + '">';
-  h += '<label class="field">Name<input class="input" name="name" required value="' + esc(e.name) + '"></label>';
-  h += '<label class="field">Main muscle<select class="input" name="primary">' + Object.keys(MUSCLES).map(function (m) { return '<option value="' + esc(m) + '"' + (e.primary[0] === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select></label>';
-  h += '<fieldset style="border:0;padding:0;margin:0"><legend class="small" style="font-weight:800;margin-bottom:6px">Helper muscles (½ set)</legend><div class="row wrap">' + Object.keys(MUSCLES).map(function (m) { return '<label class="chip" style="gap:4px;font-weight:700"><input type="checkbox" name="sec" value="' + esc(m) + '"' + (e.secondary.indexOf(m) >= 0 ? ' checked' : '') + '>' + esc(m) + '</label>'; }).join('') + '</div></fieldset>';
-  h += '<label class="field">Equipment<select class="input" name="equip">' + Object.keys(EQUIP).map(function (k) { return '<option value="' + k + '"' + (e.equip === k ? ' selected' : '') + '>' + esc(EQUIP[k][0]) + '</option>'; }).join('') + '</select></label>';
-  h += '<label class="field">Type<select class="input" name="kind"><option value="compound"' + (e.kind === 'compound' ? ' selected' : '') + '>Compound (longer rest)</option><option value="iso"' + (e.kind === 'iso' ? ' selected' : '') + '>Isolation</option></select></label><label class="field">Weight step (kg)<input class="input" name="step" type="number" step="any" inputmode="decimal" value="' + kg(e.step) + '"></label>';
-  h += '<div class="grid2"><label class="field">Reps low<input class="input" name="repLo" type="number" inputmode="numeric" value="' + e.repLo + '"></label><label class="field">Reps high<input class="input" name="repHi" type="number" inputmode="numeric" value="' + e.repHi + '"></label></div>';
-  h += '<label class="field">How-to notes<textarea class="input" name="tip" rows="3">' + esc(e.tip) + '</textarea></label>';
-  h += '<button class="btn" type="submit">' + (isNew ? 'ADD EXERCISE' : 'SAVE') + '</button></form>';
-  if (!isNew) {
-    h += lastSessions(id);
-    var used = S.plans.some(function (p) { return itemOf(p, id); });
-    h += used ? '<p class="small muted">In a plan, so it can\'t be deleted. Remove it from your plans first.</p>' : '<button class="link small" style="color:var(--bad);align-self:flex-start" data-act="delEx" data-ex="' + esc(id) + '">Delete exercise</button>';
-  }
-  return h + '</main>';
+  var b = '<form class="stack" data-form="ex" data-id="' + esc(id) + '">';
+  b += '<label class="field">Name<input class="input" name="name" required value="' + esc(e.name) + '"></label>';
+  b += '<label class="field">Main muscle<select class="input" name="primary">' + Object.keys(MUSCLES).map(function (m) { return '<option value="' + esc(m) + '"' + (e.primary[0] === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select></label>';
+  b += '<fieldset style="border:0;padding:0;margin:0"><legend class="small" style="font-weight:800;margin-bottom:6px">Helper muscles (½ set)</legend><div class="row wrap">' + Object.keys(MUSCLES).map(function (m) { return '<label class="chip" style="gap:4px;font-weight:700"><input type="checkbox" name="sec" value="' + esc(m) + '"' + (e.secondary.indexOf(m) >= 0 ? ' checked' : '') + '>' + esc(m) + '</label>'; }).join('') + '</div></fieldset>';
+  b += '<label class="field">Equipment<select class="input" name="equip">' + Object.keys(EQUIP).map(function (k) { return '<option value="' + k + '"' + (e.equip === k ? ' selected' : '') + '>' + esc(EQUIP[k][0]) + '</option>'; }).join('') + '</select></label>';
+  b += '<label class="field">Type<select class="input" name="kind"><option value="compound"' + (e.kind === 'compound' ? ' selected' : '') + '>Compound (longer rest)</option><option value="iso"' + (e.kind === 'iso' ? ' selected' : '') + '>Isolation</option></select></label><label class="field">Weight step (kg)<input class="input" name="step" type="number" step="any" inputmode="decimal" value="' + kg(e.step) + '"></label>';
+  b += '<div class="grid2"><label class="field">Reps low<input class="input" name="repLo" type="number" inputmode="numeric" value="' + e.repLo + '"></label><label class="field">Reps high<input class="input" name="repHi" type="number" inputmode="numeric" value="' + e.repHi + '"></label></div>';
+  b += '<label class="field">How-to notes<textarea class="input" name="tip" rows="3">' + esc(e.tip) + '</textarea></label>';
+  b += '<button class="btn" type="submit">' + (isNew ? 'ADD EXERCISE' : 'SAVE') + '</button></form>';
+  if (isNew) return h + pane('exercise:new', L('Details', 'Detalhes'), b, { fixed: true, once: true }) + '</main>';
+  var used = S.plans.some(function (p) { return itemOf(p, id); }), w = [];
+  b += used ? '<p class="small muted">In a plan, so it can\'t be deleted. Remove it from your plans first.</p>' : '<button class="link small" style="color:var(--bad);align-self:flex-start" data-act="delEx" data-ex="' + esc(id) + '">Delete exercise</button>';
+  if (e.tip) w.push(['howto', pane('exercise:howto', L('How to', 'Como fazer'), '<p>' + esc(e.tip) + '</p>')]);
+  w.push(['details', pane('exercise:details', L('Details', 'Detalhes'), b)], ['sessions', lastSessions(id)]);
+  return h + winList('exercise', w) + '</main>';
 }
 
 /* ---------- SETTINGS ---------- */
 function vSettings() {
   var st = S.settings;
   var h = '<main class="screen nonav"><div class="top">' + backBtn('#today') + '<h1 class="grow">Settings</h1></div>';
-  h += winOpen('lang.exe') + '<h2>Language</h2><div class="row" role="radiogroup" aria-label="Language">' + LANGS.map(function (l) {
+  var w = [], cur, b;
+  cur = 'lang'; b = '<div class="row" role="radiogroup" aria-label="Language">' + LANGS.map(function (l) {
     var on = lang() === l[0];
     return '<button class="btn2 grow ' + (on ? 'on' : '') + '" role="radio" aria-checked="' + on + '" data-act="setLang" data-v="' + l[0] + '" lang="' + l[0] + '">' + l[1] + '</button>';
-  }).join('') + '</div><p class="small muted">The coach also answers in this language.</p>' + winClose;
-  h += winOpen('look.exe') + '<h2>Look</h2><div class="skins" role="radiogroup" aria-label="Skin">' + SKINS.map(function (k) {
+  }).join('') + '</div><p class="small muted">The coach also answers in this language.</p>'; w.push([cur, b]);
+  cur = 'look'; b = '<div class="skins" role="radiogroup" aria-label="Skin">' + SKINS.map(function (k) {
     return '<button class="skin ' + (st.skin === k[0] ? 'on' : '') + '" role="radio" aria-checked="' + (st.skin === k[0]) + '" data-act="skin" data-v="' + k[0] + '"><span class="sw" style="background:' + k[3] + '"></span><b class="small">' + esc(k[1]) + '</b><span class="small muted" style="font-size:11px">' + esc(k[2]) + '</span></button>';
   }).join('') + '</div>';
-  if (st.skin === 'gold') h += goldPicker() + '<button class="btn2" data-act="winArrange">' + L('Arrange windows', 'Organizar janelas') + '</button>';
-  h += '<div class="row"><span class="grow"><b>Animations</b><br><span class="small muted">Pops, the 3D model spin and other motion.</span></span><button class="btn2 ' + (st.motion ? 'on' : '') + '" role="switch" aria-checked="' + st.motion + '" data-act="motion">' + (st.motion ? 'ON' : 'OFF') + '</button></div>' +
-    (st.skin === 'kinetic' ? '<div class="row"><span class="grow"><b>3D muscle model</b><br><span class="small muted">Turn off for the smoothest scrolling on slower phones.<br>Model: “Male Body Muscular System – Anatomy Study” by Ruslan Gadzhiev, CC BY 4.0.</span></span><button class="btn2 ' + (st.atlas !== false ? 'on' : '') + '" role="switch" aria-checked="' + (st.atlas !== false) + '" data-act="atlasToggle">' + (st.atlas !== false ? 'ON' : 'OFF') + '</button></div>' : '') + (st.skin === 'kinetic' ? '<div class="row"><span class="grow"><b>OLED black</b><br><span class="small muted">Pure black for OLED screens. Also on the moon button on Today.</span></span><button class="btn2 ' + (st.oled ? 'on' : '') + '" role="switch" aria-checked="' + !!st.oled + '" data-act="oled">' + (st.oled ? 'ON' : 'OFF') + '</button></div>' : '') + winClose;
-  h += winOpen('training.exe') + '<h2>Training</h2>';
-  h += stepper('Workouts per week', 'perWeek', st.perWeek, '');
-  h += stepper('Rest, big lifts', 'restCompound', st.restCompound, 's');
-  h += stepper('Rest, small lifts', 'restIso', st.restIso, 's') + winClose;
-  h += winOpen('exercises.exe') + '<h2>Exercise database</h2><p class="small muted">Edit names, muscles, equipment and how-to notes, or create and delete exercises.</p><a class="btn2" href="#library">Edit exercise database</a>' + winClose;
+  if (st.skin === 'gold') b += goldPicker();
+  b += '<button class="btn2" data-act="winArrange">' + L('Arrange windows', 'Organizar janelas') + '</button>';
+  b += '<div class="row"><span class="grow"><b>Animations</b><br><span class="small muted">Pops, the 3D model spin and other motion.</span></span><button class="btn2 ' + (st.motion ? 'on' : '') + '" role="switch" aria-checked="' + st.motion + '" data-act="motion">' + (st.motion ? 'ON' : 'OFF') + '</button></div>' +
+    (st.skin === 'kinetic' ? '<div class="row"><span class="grow"><b>3D muscle model</b><br><span class="small muted">Turn off for the smoothest scrolling on slower phones.<br>Model: “Male Body Muscular System – Anatomy Study” by Ruslan Gadzhiev, CC BY 4.0.</span></span><button class="btn2 ' + (st.atlas !== false ? 'on' : '') + '" role="switch" aria-checked="' + (st.atlas !== false) + '" data-act="atlasToggle">' + (st.atlas !== false ? 'ON' : 'OFF') + '</button></div>' : '') + (st.skin === 'kinetic' ? '<div class="row"><span class="grow"><b>OLED black</b><br><span class="small muted">Pure black for OLED screens. Also on the moon button on Today.</span></span><button class="btn2 ' + (st.oled ? 'on' : '') + '" role="switch" aria-checked="' + !!st.oled + '" data-act="oled">' + (st.oled ? 'ON' : 'OFF') + '</button></div>' : ''); w.push([cur, b]);
+  cur = 'training'; b = '';
+  b += stepper('Workouts per week', 'perWeek', st.perWeek, '');
+  b += stepper('Rest, big lifts', 'restCompound', st.restCompound, 's');
+  b += stepper('Rest, small lifts', 'restIso', st.restIso, 's'); w.push([cur, b]);
+  cur = 'exercises'; b = '<p class="small muted">Edit names, muscles, equipment and how-to notes, or create and delete exercises.</p><a class="btn2" href="#library">Edit exercise database</a>'; w.push([cur, b]);
   var pv = aiProvider(), P = PROVIDERS[pv], key = aiKey(pv), lst = (aiCfg().lists[pv] || {}).list;
-  h += winOpen('ai_coach.exe') + '<h2>AI coach</h2><p class="small">Pick any provider and model. Paste that provider\'s API key; the app handles its address and request format. Everything else works without a key.</p>';
-  h += '<div class="grid2"><button class="pickbtn" data-act="pickProvider" aria-label="Provider: ' + esc(P.name) + '. Tap to change"><span class="kicker">PROVIDER</span><b>' + esc(P.name) + '</b><span aria-hidden="true">▾</span></button>' +
+  cur = 'ai'; b = '<p class="small">Pick any provider and model. Paste that provider\'s API key; the app handles its address and request format. Everything else works without a key.</p>';
+  b += '<div class="grid2"><button class="pickbtn" data-act="pickProvider" aria-label="Provider: ' + esc(P.name) + '. Tap to change"><span class="kicker">PROVIDER</span><b>' + esc(P.name) + '</b><span aria-hidden="true">▾</span></button>' +
     '<button class="pickbtn" data-act="pickModel" aria-label="Model: ' + esc(aiModel(pv) || 'none') + '. Tap to change"' + (key || pv === 'openrouter' ? '' : ' disabled') + '><span class="kicker">MODEL</span><b class="num">' + esc(aiModel(pv) || '—') + '</b><span aria-hidden="true">▾</span></button></div>';
-  if (key) h += '<div class="status">Key saved (…' + esc(key.slice(-4)) + ')' + (lst ? ' · ' + lst.length + ' models' : '') + '</div>';
-  h += '<label class="field">' + (key ? 'Replace ' : '') + esc(P.name) + ' API key<input class="input" id="keyIn" type="password" autocomplete="off" placeholder="' + esc(P.hint || 'paste key') + '"></label>';
-  h += '<p class="small muted">Get a key: ' + esc(P.keyUrl) + '</p>';
-  h += ui.keyTest && ui.keyTest.busy ? aiBusy('testCancel') : '<div class="row"><button class="btn2 grow" data-act="saveKey">Save</button><button class="btn2 grow" data-act="testKey">Test connection</button></div>';
-  if (ui.keyTest && !ui.keyTest.busy) h += '<div class="status" role="status" style="' + (ui.keyTest.ok ? '' : 'background:var(--warn);color:var(--ink)') + '">' + (ui.keyTest.ok ? '✓ ' : '✕ ') + esc(ui.keyTest.msg) + '</div>';
-  h += '<p class="small muted">When you ask the coach, your plans, recent sessions, notes and this week\'s sets go to ' + esc(P.name) + ' with your key. Nothing is sent otherwise.</p>';
-  h += (key ? '<button class="link small" style="align-self:flex-start" data-act="rmKey">Remove ' + esc(P.name) + ' key</button>' : '') + winClose;
-  h += winOpen('backup.exe') + '<h2>Backup</h2><p class="small muted">Your data lives only on this phone. Copy a backup before uninstalling or switching phones. API keys are left out, so you will need to add them again.</p><div class="row"><button class="btn2 grow" data-act="export">Show backup</button><button class="btn2 grow" data-act="import">Restore</button></div>';
-  if (ui.exportText) h += '<textarea class="input" id="exportBox" aria-label="Backup data" readonly>' + esc(ui.exportText) + '</textarea><button class="btn2" data-act="copyExport">Copy</button>';
-  h += '<button class="link small" style="color:var(--bad);align-self:flex-start" data-act="reset">Erase everything</button>' + winClose;
-  return h + '</main>';
+  if (key) b += '<div class="status">Key saved (…' + esc(key.slice(-4)) + ')' + (lst ? ' · ' + lst.length + ' models' : '') + '</div>';
+  b += '<label class="field">' + (key ? 'Replace ' : '') + esc(P.name) + ' API key<input class="input" id="keyIn" type="password" autocomplete="off" placeholder="' + esc(P.hint || 'paste key') + '"></label>';
+  b += '<p class="small muted">Get a key: ' + esc(P.keyUrl) + '</p>';
+  b += ui.keyTest && ui.keyTest.busy ? aiBusy('testCancel') : '<div class="row"><button class="btn2 grow" data-act="saveKey">Save</button><button class="btn2 grow" data-act="testKey">Test connection</button></div>';
+  if (ui.keyTest && !ui.keyTest.busy) b += '<div class="status" role="status" style="' + (ui.keyTest.ok ? '' : 'background:var(--warn);color:var(--ink)') + '">' + (ui.keyTest.ok ? '✓ ' : '✕ ') + esc(ui.keyTest.msg) + '</div>';
+  b += '<p class="small muted">When you ask the coach, your plans, recent sessions, notes and this week\'s sets go to ' + esc(P.name) + ' with your key. Nothing is sent otherwise.</p>';
+  b += (key ? '<button class="link small" style="align-self:flex-start" data-act="rmKey">Remove ' + esc(P.name) + ' key</button>' : ''); w.push([cur, b]);
+  cur = 'backup'; b = '<p class="small muted">Your data lives only on this phone. Copy a backup before uninstalling or switching phones. API keys are left out, so you will need to add them again.</p><div class="row"><button class="btn2 grow" data-act="export">Show backup</button><button class="btn2 grow" data-act="import">Restore</button></div>';
+  if (ui.exportText) b += '<textarea class="input" id="exportBox" aria-label="Backup data" readonly>' + esc(ui.exportText) + '</textarea><button class="btn2" data-act="copyExport">Copy</button>';
+  b += '<button class="link small" style="color:var(--bad);align-self:flex-start" data-act="reset">Erase everything</button>'; w.push([cur, b]);
+  var names = { lang: L('Language', 'Idioma'), look: L('Look', 'Aspeto'), training: L('Training', 'Treino'), exercises: L('Exercise database', 'Base de dados de exercícios'), ai: L('AI coach', 'Treinador IA'), backup: L('Backup', 'Cópia de segurança') };
+  return h + winList('settings', w.map(function (x) { return [x[0], pane('settings:' + x[0], names[x[0]], x[1])]; })) + '</main>';
 }
 function stepper(label, key, val, unit) {
   return '<div class="row"><b class="grow">' + esc(label) + '</b><button class="btn2 icon" data-act="step" data-k="' + key + '" data-d="-1" aria-label="Less">−</button><b class="num" style="min-width:52px;text-align:center">' + val + unit + '</b><button class="btn2 icon" data-act="step" data-k="' + key + '" data-d="1" aria-label="More">+</button></div>';
@@ -890,7 +915,7 @@ var ACT = {
   veil: function (el, ev) { if (ev.target === el && ui.sheet && ui.sheet.type !== 'deload') { ui.sheet = null; render(); } },
   toggleRest: function () { var k = dayKey(), i = S.skips.indexOf(k); if (i >= 0) S.skips.splice(i, 1); else S.skips.push(k); S.skips = S.skips.slice(-60); save(); render(); },
   pickPlan: function (el) { S.next = Number(el.dataset.i); save(); render(); },
-  activate: function (el) { S.draft.active = el.dataset.ex; save(); render(); },
+  activate: function (el) { ui.once = {}; S.draft.active = el.dataset.ex; save(); render(); },
   tick: function (el) { tick(Number(el.dataset.i)); },
   wheel: function (el) { openWheel(Number(el.dataset.i)); },
   exOpts: function (el) { var p = S.draft ? curPlan() : plan(S.next); ui.sheet = { type: 'exopts', ex: el.dataset.ex, plan: p.id }; render(); },
@@ -943,7 +968,7 @@ var ACT = {
   rmSet: function () { var de = S.draft.ex[S.draft.active]; if (de.sets.length > 1 && !de.sets[de.sets.length - 1].done) de.sets.pop(); save(); render(); },
   kgStep: function (el) { var de = S.draft.ex[S.draft.active], st = (S.exercises[S.draft.active] || {}).step || 2.5; de.sets.forEach(function (s) { if (!s.done) s.kg = roundTo((Number(s.kg) || 0) + st * Number(el.dataset.d), st); }); save(); render(); },
   saveEx: saveExercise,
-  skipEx: function () { var d = S.draft; d.ex[d.active].skipped = true; var nx = curPlan().items.filter(function (x) { return d.ex[x.ex] && !d.ex[x.ex].saved && !d.ex[x.ex].skipped; })[0]; d.active = nx ? nx.ex : null; save(); render(); },
+  skipEx: function () { var d = S.draft; d.ex[d.active].skipped = true; var nx = workoutItems(curPlan(), d).filter(function (x) { return d.ex[x.ex] && !d.ex[x.ex].saved && !d.ex[x.ex].skipped; })[0]; d.active = nx ? nx.ex : null; save(); render(); },
   unskip: function (el) { S.draft.ex[el.dataset.ex].skipped = false; S.draft.active = el.dataset.ex; save(); render(); },
   finish: function () {
     var d = S.draft, left = Object.keys(d.ex).filter(function (k) { return !d.ex[k].saved && !d.ex[k].skipped; }).length;
@@ -966,7 +991,6 @@ var ACT = {
   addPlan: function () { var ids = 'ABCDEFGHIJ', id = ids.split('').filter(function (c) { return !S.plans.some(function (p) { return p.id === c; }); })[0] || String(S.plans.length + 1); S.plans.push({ id: id, name: 'New plan', items: [] }); ui.planTab = S.plans.length - 1; save(); render(); },
   delPlan: function (el) { var i = Number(el.dataset.i); ui.sheet = { type: 'confirm', title: 'Delete Plan ' + S.plans[i].id + '?', body: 'Your logged workouts stay. The plan and its settings go.', ok: 'Delete', then: function () { S.plans.splice(i, 1); S.next = S.next % S.plans.length; ui.planTab = 0; save(); render(); } }; render(); },
   makeNext: function (el) { S.next = Number(el.dataset.i); save(); render(); },
-  mv: function (el) { var p = S.plans[ui.planTab], k = Number(el.dataset.k), j = k + Number(el.dataset.d); if (j < 0 || j >= p.items.length) return; var t = p.items[k]; p.items[k] = p.items[j]; p.items[j] = t; save(); render(); },
   rmItem: function (el) { S.plans[ui.planTab].items.splice(Number(el.dataset.k), 1); save(); render(); },
   addToggle: function () { ui.addOpen = !ui.addOpen; ui.addQ = ''; ui.addM = null; render(); },
   addMuscle: function (el) { ui.addM = ui.addM === el.dataset.v ? null : el.dataset.v; render(); },
@@ -975,10 +999,19 @@ var ACT = {
   skin: function (el) { S.settings.skin = el.dataset.v; save(); render(); },
   setLang: function (el) { S.settings.lang = el.dataset.v; save(); render(); },
   motion: function () { S.settings.motion = !S.settings.motion; save(); render(); },
-  winToggle: function (el) { winToggle(el.dataset.v); },
-  winOnce: function (el) { ui.rolled = ui.rolled || {}; var v = el.dataset.v; ui.rolled[v] = !ui.rolled[v]; render(); },
+  winToggle: function (el) {
+    var k = el.dataset.v, shut = el.dataset.shut === '1', up = el.getAttribute('aria-expanded') === 'true', m = winLayout().min;
+    if (up === shut) delete m[k]; else m[k] = up ? 1 : 0;   // only differences from the default are stored
+    save(); render();
+  },
+  winOnce: function (el) { ui.once = ui.once || {}; ui.once[el.dataset.v] = el.getAttribute('aria-expanded') === 'true'; render(); },
   winArrange: function () { ui.sheet = { type: 'arrange' }; render(); },
-  winStep: function (el) { winMove('today', el.dataset.v, winOrder('today', WIN_PAGES.today).indexOf(el.dataset.v) + Number(el.dataset.d)); render(); },
+  winPage: function (el) { ui.arr = el.dataset.v; render(); },
+  winStep: function (el) { var pg = ui.arr || 'today', ids = winOrder(pg, winPages()[pg][1]); winMove(pg, el.dataset.v, ids.indexOf(el.dataset.v) + Number(el.dataset.d), ids); render(); },
+  trMet: function (el) { ui.trMet = el.dataset.v; render(); },
+  trUnit: function (el) { ui.trUnit = el.dataset.v; ui.trSel = null; render(); },
+  trSel: function (el) { ui.trSel = Number(el.dataset.v); render(); },
+  liftSel: function (el) { ui.liftSel = Number(el.dataset.v); render(); },
   winReset: function () { S.layout = {}; save(); render(); },
   goldSet: function (el) { S.settings.goldSet = el.dataset.v; save(); render(); },
   oled: function () { S.settings.oled = !S.settings.oled; save(); render(); },
@@ -1056,6 +1089,7 @@ document.addEventListener('input', function (ev) {
   var el = ev.target, k = el.getAttribute('data-in'); if (!k) return;
   if (k === 'kg' || k === 'reps') { var s = S.draft.ex[S.draft.active].sets[Number(el.dataset.i)]; s[k] = el.value === '' ? '' : Number(el.value); save(); return; }
   if (k === 'note') { S.draft.ex[S.draft.active].note = el.value; saveSoon(); return; }
+  if (k === 'liftEx') { ui.liftEx = el.value; ui.liftSel = null; render(); return; }
   if (k === 'addQ') { ui.addQ = el.value; render(); return; }
   if (k === 'libQ') { ui.libQ = el.value; render(); return; }
   if (k === 'importText') { if (ui.coach) { ui.coach.importText = el.value; ui.coach.importDone = false; } return; }
@@ -1088,7 +1122,7 @@ window.addEventListener('hashchange', function (ev) {
   if (to.indexOf('ex/') === 0 && (from === 'plans' || from === 'library')) ui.exBack = '#' + from;
   if (from === 'settings' && to === 'library') ui.libQ = '';
   if (from === 'plans' && to.indexOf('ex/') !== 0) { ui.addOpen = false; ui.addQ = ''; ui.addM = null; }
-  ui.sheet = ui.sheet && ui.sheet.type === 'deload' ? ui.sheet : null; ui.exportText = ''; render(); window.scrollTo(0, 0); });
+  ui.sheet = ui.sheet && ui.sheet.type === 'deload' ? ui.sheet : null; ui.exportText = ''; ui.trSel = ui.liftSel = null; render(); window.scrollTo(0, 0); });
 
 // Android back button support (called from MainActivity)
 window.__onBack = function () {

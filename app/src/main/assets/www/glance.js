@@ -53,9 +53,9 @@ function todayTip(p) {
 function vGlance(p) {
   var sum = lastSummary(), tip = todayTip(p), ws = weekStart(), cur = sessionsBetween(ws, Infinity), st = ironStreak();
   var tile = function (v, l) { return '<div><b class="num">' + v + '</b><span>' + l + '</span></div>'; };
-  var h = '<section class="card glance" aria-label="' + L('At a glance', 'Resumo') + '">';
+  var h = '<div class="glance">';
   if (sum) h += '<div class="gsum"><span class="small muted">' + esc(sum.head) + '</span><p><b>' + esc(sum.text) + '</b></p>' + (sum.best ? '<p class="small">' + esc(sum.best) + '</p>' : '') + '</div>';
   h += '<div class="gtip"><span class="grow"><b>' + L('Tip', 'Dica') + '</b> ' + esc(tip.text) + '</span>' + (tip.href ? '<a class="btn2 sm" href="' + tip.href + '">' + tip.label + '</a>' : '') + '</div>';
   if (sum) h += '<div class="gstats">' + tile(st, st === 1 ? L('week in a row', 'semana seguida') : L('weeks in a row', 'semanas seguidas')) + tile(sumOf(cur, sessionSets), L('sets this week', 'séries esta semana')) + tile(ironNum(sumOf(cur, sessionVolume)), L('kg this week', 'kg esta semana')) + '</div>';
-  return h + '</section>';
+  return h + '</div>';
 }
