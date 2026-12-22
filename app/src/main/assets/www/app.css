@@ -22,13 +22,14 @@
 @font-face{font-family:"Space Mono";src:url(fonts/space-mono-latin-700-normal.woff2) format("woff2");font-weight:700 900}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+html{min-height:100%}
+body{margin:0;min-height:100vh}
 body{
   --bg:#CDE4FA;--ink:#111111;--muted:#4A4A4A;--card:#FFFFFF;--soft:#FFF6D6;
   --accent:#F08A5D;--on-accent:#111111;--good:#C8E86B;--warn:#FFB38A;--bad:#E4572E;
   --b:2.5px;--r:16px;--pill:999px;--sh:0 4px 0 var(--ink);
   --font:system-ui,sans-serif;--display:system-ui,sans-serif;--num:ui-monospace,"Roboto Mono",monospace;
-  background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;
+  background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.4;
   overscroll-behavior:none;
 }
 body[data-skin="mates"]{
@@ -126,7 +127,7 @@ body[data-skin="mates"] .brand{display:inline-block;font-family:"Black Han Sans"
 .vbar>.tick{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
 
 /* bottom nav */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:3px solid var(--ink);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:3px solid var(--ink);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
 .nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--muted);text-decoration:none;padding:4px 0}
 .nav a.on{color:var(--ink);font-weight:900}
 .nav svg{width:22px;height:22px}
@@ -296,11 +297,6 @@ body.oled .kup{color:#6EE7B7}
 .khero{overflow:hidden;position:relative}
 .khero::before{display:none;content:"";position:absolute;top:-80px;right:-80px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(0,200,150,.28),rgba(14,165,233,.2) 50%,transparent 70%);pointer-events:none}
 .khero>*{position:relative}
-.kweek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;justify-items:center}
-.kweek span{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:var(--soft);color:var(--muted)}
-.kweek span.done{background:var(--grad);color:#fff}
-.kweek span.today{box-shadow:0 0 0 2px rgba(0,200,150,.55);background:var(--card);color:var(--ink)}
-.kweek span.done.today{background:var(--grad);color:#fff}
 
 /* ---------- wheel picker ---------- */
 .mini.wv{cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -466,7 +462,7 @@ body[data-skin="iron"] .pill{color:var(--muted);font-size:12px}
 /* controls */
 body[data-skin="iron"] .btn{border:0;box-shadow:none;min-height:56px;font-size:24px;font-weight:700;text-transform:uppercase;line-height:1;text-decoration:none}
 body[data-skin="iron"] .btn:active,body[data-skin="iron"] .btn2:active{transform:scale(.97);box-shadow:none}
-body[data-skin="iron"] .btn2{background:var(--soft);font-weight:500;white-space:nowrap;text-decoration:none}
+body[data-skin="iron"] .btn2{background:var(--soft);font-weight:500;text-decoration:none}
 body[data-skin="iron"] .btn2.on{background:#fff;color:#1A1A1A}
 body[data-skin="iron"] .iwhite{background:#fff;color:#1A1A1A}
 body[data-skin="iron"] .link{color:#B9EDF6;font-weight:500}
@@ -474,6 +470,7 @@ body[data-skin="iron"] .chip{border:0;background:var(--soft);font-weight:500;pad
 body[data-skin="iron"] .chip.up,body[data-skin="iron"] .chip.down,body[data-skin="iron"] .chip.hot{color:#1A1A1A}
 body[data-skin="iron"] .chip.up{background:#C8D6CC}
 body[data-skin="iron"] .chip.down{background:#F6CF5E}
+body[data-skin="iron"] .chip.hot{background:var(--accent)}
 body[data-skin="iron"] .input{background:var(--soft);border-radius:18px}
 body[data-skin="iron"] .input::placeholder{color:#B5B5B5}
 body[data-skin="iron"] .mini{border:0;background:#4A4A4A;border-radius:12px;font-weight:700}
@@ -578,15 +575,120 @@ button.ichip{min-height:40px}
 .idial text{font:500 14px "JetBrains Mono",monospace;fill:#1A1A1A}
 .idinfo{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex-shrink:0}
 .idinfo>b{font-size:25px;letter-spacing:-.03em}
-body[data-skin="iron"] .winbody>.row{flex-wrap:wrap}
-body[data-skin="iron"] .winbody>.row>h2.grow{flex:1 1 170px}
-body[data-skin="iron"] .winbody>.row>.grow:not(h2){flex:1 1 0}
+.winbody>.row{flex-wrap:wrap}
+.winbody>.row>h2.grow{flex:1 1 170px}
+.winbody>.row>.grow:not(h2){flex:1 1 0}
 @media (max-width:374px){
   body[data-skin="iron"] .icoral,body[data-skin="iron"] .icyan,body[data-skin="iron"] .ipurple{padding:16px}
   body[data-skin="iron"] .ipurple h2,body[data-skin="iron"] h2.ibig{font-size:30px}
   body[data-skin="iron"] .btn{font-size:20px;padding:0 12px}
   body[data-skin="iron"] .sethead,body[data-skin="iron"] .setrow{grid-template-columns:18px minmax(0,1fr) 58px 46px 40px;gap:4px}
-  .iweeks{font-size:9px}.iweeks b{width:33px;height:33px;font-size:9px}
+  .iweeks b{width:33px;height:33px}
   .ichip{padding:0 9px 0 7px;gap:5px;font-size:11px}
   .ibox{padding:12px}.ibox b{font-size:27px}
 }
+
+/* ---------- Today at a glance + calendar, all skins ---------- */
+.glance{display:flex;flex-direction:column;gap:12px}
+.gsum p{margin:3px 0 0;line-height:1.4}
+.gtip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:min(var(--r),18px);background:var(--warn);color:var(--ink);font-size:14px;line-height:1.45}
+.gstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gstats div{min-width:0}
+.gstats b{display:block;font-size:22px;line-height:1.2}
+.gstats span{display:block;font-size:11px;line-height:1.35;color:var(--muted)}
+body[data-skin="iron"] .gtip{color:#1A1A1A}
+body[data-skin="iron"] .gtip .btn2{background:#1A1A1A;color:#fff}
+body[data-skin="mates"] .gtip{border:2px solid var(--ink)}
+body:not([data-skin="iron"]) .iround{background:var(--soft);color:var(--ink)}
+body:not([data-skin="iron"]) .ichip{background:var(--soft);color:var(--ink);padding:0 12px}
+body:not([data-skin="iron"]) .ical span{background:var(--soft)}
+body:not([data-skin="iron"]) .ical .e{background:none}
+body:not([data-skin="iron"]) .ical .fut{background:none;box-shadow:none;color:var(--muted)}
+body:not([data-skin="iron"]) .ical .rest,body:not([data-skin="iron"]) .ikey .rest{background:repeating-linear-gradient(135deg,var(--muted) 0 1px,transparent 1px 6px);box-shadow:inset 0 0 0 1px var(--muted)}
+body[data-skin="kinetic"] .ical .done{background:var(--grad);color:#fff}
+body[data-skin="kinetic"] .ical .today{box-shadow:0 0 0 2px var(--accent)}
+body[data-skin="mates"] .ical span{border-radius:0;background:#e6e9ff}
+body[data-skin="mates"] .ical .e,body[data-skin="mates"] .ical .fut{background:none}
+body[data-skin="mates"] .ical .done{background:#8588ff;box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
+body[data-skin="mates"] .ical .today{box-shadow:inset 0 0 0 3px #eb3ef7}
+body[data-skin="mates"] .iround,body[data-skin="mates"] .ichip{border:2px solid var(--ink);border-radius:0}
+body:not([data-skin="iron"]) .icyan .ichip.on{background:var(--good);color:var(--ink)}
+html[lang="pt"] .top>.kbrand~.kpill{display:none}   /* longer words: the week is also in the line below */
+
+/* ================= SIZING + SPACING, one set of rules for all skins =================
+   Kept last on purpose. Text is never under 11px, buttons are at least 36px, page titles share one size per skin. */
+body{--h1:26px}
+body[data-skin="mates"]{--h1:22px;background-repeat:repeat,repeat,no-repeat}
+body[data-skin="kinetic"]{background-color:#EEF2F9;background-repeat:no-repeat}
+body[data-skin="kinetic"].oled{background-color:#000}
+body[data-skin="iron"]{--h1:32px}
+body[data-skin] h1{font-size:var(--h1);line-height:1.1;overflow-wrap:anywhere}
+/* buttons and links */
+a.btn,a.btn2{text-decoration:none}
+.btn2{line-height:1.2;text-align:center}
+.btn2.sm,.tabs>*,.top .btn2,.btn2[data-act=toggleRest]{white-space:nowrap}
+.btn2.sm{min-width:40px}
+.btn2.icon{font-size:19px;line-height:1}
+.tabs>*{flex-shrink:0}
+.link{min-height:36px;display:inline-flex;align-items:center}
+p .link{min-height:0;display:inline;padding:0}
+.kseg button{min-height:36px;min-width:40px}
+.mchip{height:36px;font-size:11px}
+/* small text */
+body[data-skin] .chip,.vchip,.iweeks,.iweeks b,.iweeks span{font-size:11px!important}
+label.chip{min-height:36px;padding:0 10px 0 6px}
+body[data-skin] label.chip{font-size:12px!important;font-family:var(--font)}
+.row>.grow>.small{display:inline-block;line-height:1.4}
+/* fields */
+.input{text-overflow:ellipsis;font-weight:500}
+textarea.input{font-size:14px;line-height:1.45}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* set table: headings sit over their numbers */
+.sethead span:nth-child(n+3){text-align:center}
+.sethead span:first-child{text-align:center}
+.sethead{gap:6px;white-space:nowrap}
+/* skin picker: one row each, so three skins line up */
+.skins{grid-template-columns:1fr}
+.skin{display:grid;grid-template-columns:72px 1fr;column-gap:12px;row-gap:0;align-items:center}
+.skin .sw{grid-row:1/3;height:40px}
+.skin b{align-self:end}.skin .sw~span{align-self:start}
+body[data-skin="kinetic"] .skin .sw{border:0}
+body[data-skin="kinetic"] .skin.on{box-shadow:inset 0 0 0 2px var(--accent)}
+/* cards and pop-ups */
+.bwline{flex:0 1 200px;min-width:0;height:46px}
+.pill{display:inline-block}
+body[data-skin="kinetic"] .pill{padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700}
+body[data-skin="kinetic"] .sheet,body[data-skin="kinetic"] .nav{background:#FCFDFF}
+body[data-skin="kinetic"].oled .sheet,body[data-skin="kinetic"].oled .nav{background:#10131B}
+.gstats{gap:12px}
+body[data-skin="kinetic"] .nav{max-width:492px;margin:0 auto}
+/* rest bar: a long label gets its own line */
+body[data-skin="mates"] .restbar{flex-wrap:wrap}
+body[data-skin="mates"] .restbar>.grow{flex:1 0 100%;font-size:13px}
+body[data-skin="mates"] .restbar .t{margin-right:auto}
+/* narrow phones */
+@media (max-width:479px){body[data-skin="mates"] .vchip{display:none}}
+@media (max-width:374px){
+  body[data-skin="mates"] .btn{font-size:14px;letter-spacing:0;padding:0 8px}
+  body[data-skin="mates"] .brand{font-size:11px;padding:5px 6px;gap:5px}
+  body[data-skin="mates"] .top .btn2.sm{font-size:12px;padding:0 6px}
+  body[data-skin="iron"] .sethead,body[data-skin="iron"] .setrow{grid-template-columns:24px minmax(0,1fr) 56px 44px 40px}
+  .restbar{gap:6px;padding:8px 10px}
+  .restbar .btn2.sm{padding:0 8px}
+  .row>.btn2.grow{font-size:13px;padding:0 6px}
+}
+@media (max-width:340px){
+  .klogo{display:none}
+  body[data-skin="mates"] .btn{font-size:13px;padding:0 4px}
+  body[data-skin="mates"] .btn2[data-act=toggleRest]{padding:0 8px;font-size:13px}
+  body[data-skin="kinetic"] .kcoach{padding:0 8px}
+  body[data-skin="iron"] .btn{font-size:18px;padding:0 8px}
+  body[data-skin="iron"] .restbar .t,body[data-skin="kinetic"] .restbar .t{font-size:20px}
+  .restbar{font-size:13px}
+}
+/* leftovers from the review */
+body[data-skin="mates"]{background-attachment:scroll}
+.winbody>.row>h2.grow{flex-basis:140px}
+.opt{flex-wrap:wrap}
+.opt>.grow{flex:1 1 150px}

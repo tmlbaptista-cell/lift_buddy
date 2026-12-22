@@ -84,7 +84,7 @@ function vTodayIron() {
   if (S.draft) h += '<a class="btn" href="#workout">' + L('Continue workout', 'Continuar treino') + '</a>';
   else if (resting) h += '<button class="btn" data-act="toggleRest">' + esc(T('undo')) + '</button>';
   else h += '<div class="row"><button class="btn2" style="min-height:56px" data-act="toggleRest">' + esc(T('notToday')) + '</button><button class="btn" data-act="start"' + (p.items.length ? '' : ' disabled') + '>' + esc(T('start')) + '</button></div>';
-  h += '</section>' + ironWeeks() + '<h2>' + L('Exercises', 'Exercícios') + '</h2>' + exList(p, resting);
+  h += '</section>' + vGlance(p) + ironCalendar() + ironWeeks() + '<h2>' + L('Exercises', 'Exercícios') + '</h2>' + exList(p, resting);
   return h + '</main>' + nav('today');
 }
 

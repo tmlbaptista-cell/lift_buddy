@@ -47,7 +47,7 @@ var PLANS = [
 /* Wording per skin. {x} placeholders are filled in by T(). 'classic' is the neutral fallback wording, not a skin. */
 var STR = {
   classic: {
-    appName: 'Swole Mates', today: 'Today', library: 'Library', plans: 'Plans', stats: 'Stats',
+    appName: 'Swole Mates', today: 'Today', plans: 'Plans', stats: 'Stats',
     line: 'Plan {id} today: {name}. Let\'s gooo!', restLine: 'Rest day. Plan {id} waits for tomorrow.',
     kicker: 'Up next', start: 'LET\'S GOOO', notToday: 'Not today', undo: 'Wait, I\'ll train (undo)',
     week: 'This week', weekOf: '{n} of {t} workouts', nextUp: 'After that: {list}',
@@ -59,7 +59,7 @@ var STR = {
     coach: 'Coach', ask: 'ASK THE COACH', saved: 'Saved', doneTitle: 'Workout saved. Nice one!'
   },
   mates: {
-    appName: 'SWOLE MATES 95', today: 'Today', library: 'Cast', plans: 'Plans', stats: 'Stats',
+    appName: 'SWOLE MATES 95', today: 'Today', plans: 'Plans', stats: 'Stats',
     line: 'Tonight\'s date is… Plan {id}: {name} ♥', restLine: 'No date tonight… Plan {id} will wait 🌙',
     kicker: 'Tonight\'s date is…', start: 'Go on the date ♥', notToday: 'Not tonight', undo: 'Wait, I changed my mind (undo)',
     week: 'This week', weekOf: '{n} of {t} dates', nextUp: 'NEXT WEEK ON… {list}',
@@ -71,7 +71,7 @@ var STR = {
     coach: 'Coach', ask: 'ASK THE MATCHMAKER', saved: 'Saved', doneTitle: 'What a date. See you next episode ♥'
   },
   kinetic: {
-    appName: 'KINETIC', today: 'Today', library: 'Library', plans: 'Routines', stats: 'Progress',
+    appName: 'KINETIC', today: 'Today', plans: 'Routines', stats: 'Progress',
     kicker: 'Up next', start: 'Start Session', notToday: 'Rest today', undo: 'Train today after all',
     week: 'Weekly goal', weekOf: '{n} / {t} sessions', nextUp: 'Then: {list}',
     restTitle: 'Liquid rest', saveEx: 'Save {ex}', finish: 'Finish session', finishEarly: 'Finish early',
@@ -82,7 +82,7 @@ var STR = {
     coach: 'Coach', ask: 'Ask the coach', saved: 'Logged', doneTitle: 'Session logged.'
   },
   iron: {
-    appName: 'Ironhouse', today: 'Today', library: 'Library', plans: 'Plans', stats: 'Progress',
+    appName: 'Ironhouse', today: 'Today', plans: 'Plans', stats: 'Progress',
     kicker: 'Up next', start: 'Start workout', notToday: 'Rest today', undo: 'Train today after all',
     restTitle: 'Rest', saveEx: 'Save {ex}', finish: 'Finish workout', send: 'Confirm',
     ask: 'Ask the coach', doneTitle: 'Workout saved.'

@@ -10,7 +10,7 @@ function locale() { return lang() === 'pt' ? 'pt-PT' : undefined; }
 /* ---------- skin lines ---------- */
 var STR_PT = {
   classic: {
-    today: 'Hoje', library: 'Biblioteca', plans: 'Planos', stats: 'Estatísticas',
+    today: 'Hoje', plans: 'Planos', stats: 'Estatísticas',
     line: 'Hoje é o Plano {id}: {name}. Bora!', restLine: 'Dia de descanso. O Plano {id} fica para amanhã.',
     kicker: 'A seguir', start: 'BORA LÁ', notToday: 'Hoje não', undo: 'Afinal vou treinar (desfazer)',
     week: 'Esta semana', weekOf: '{n} de {t} treinos', nextUp: 'Depois: {list}',
@@ -22,7 +22,7 @@ var STR_PT = {
     coach: 'Treinador', ask: 'PERGUNTA AO TREINADOR', saved: 'Guardado', doneTitle: 'Treino guardado. Boa!'
   },
   mates: {
-    today: 'Hoje', library: 'Elenco', plans: 'Planos', stats: 'Estatísticas',
+    today: 'Hoje', plans: 'Planos', stats: 'Estatísticas',
     line: 'O encontro de hoje é… Plano {id}: {name} ♥', restLine: 'Hoje não há encontro… O Plano {id} espera 🌙',
     kicker: 'O encontro de hoje é…', start: 'Ir ao encontro ♥', notToday: 'Hoje não', undo: 'Afinal mudei de ideias (desfazer)',
     week: 'Esta semana', weekOf: '{n} de {t} encontros', nextUp: 'NO PRÓXIMO EPISÓDIO… {list}',
@@ -34,7 +34,7 @@ var STR_PT = {
     coach: 'Treinador', ask: 'PERGUNTA AO CUPIDO', saved: 'Guardado', doneTitle: 'Que encontro. Até ao próximo episódio ♥'
   },
   kinetic: {
-    today: 'Hoje', library: 'Biblioteca', plans: 'Rotinas', stats: 'Progresso',
+    today: 'Hoje', plans: 'Rotinas', stats: 'Progresso',
     kicker: 'A seguir', start: 'Começar sessão', notToday: 'Descansar hoje', undo: 'Afinal treino hoje',
     week: 'Objetivo semanal', weekOf: '{n} / {t} sessões', nextUp: 'Depois: {list}',
     restTitle: 'Descanso', saveEx: 'Guardar {ex}', finish: 'Terminar sessão', finishEarly: 'Terminar mais cedo',
@@ -45,7 +45,7 @@ var STR_PT = {
     coach: 'Treinador', ask: 'Pergunta ao treinador', saved: 'Registado', doneTitle: 'Sessão registada.'
   },
   iron: {
-    today: 'Hoje', library: 'Biblioteca', plans: 'Planos', stats: 'Progresso',
+    today: 'Hoje', plans: 'Planos', stats: 'Progresso',
     kicker: 'A seguir', start: 'Começar treino', notToday: 'Descansar', undo: 'Afinal treino hoje',
     saveEx: 'Guardar {ex}', finish: 'Terminar treino', send: 'Confirmar', ask: 'Pergunta ao treinador', doneTitle: 'Treino guardado.'
   }
@@ -108,6 +108,10 @@ var PT = {
   'In a plan, so it can\'t be deleted. Remove it from your plans first.': 'Está num plano, por isso não pode ser apagado. Remove-o dos planos primeiro.',
   'Your logged workouts stay. The plan and its settings go.': 'Os treinos registados ficam. O plano e as definições dele são apagados.',
   'Give it a name': 'Dá-lhe um nome', 'Added by the coach. Set its muscles in the Library.': 'Adicionado pelo treinador. Define os músculos na Biblioteca.',
+  'Added by the coach. Set its muscles in Settings › Exercise database.': 'Adicionado pelo treinador. Define os músculos em Definições › Base de dados de exercícios.',
+  '+ Add exercise': '+ Adicionar exercício', 'Close list': 'Fechar lista', 'No exercise found.': 'Nenhum exercício encontrado.', 'Create a new exercise': 'Criar um exercício novo',
+  'Exercise database': 'Base de dados de exercícios', 'Edit exercise database': 'Editar base de dados de exercícios', 'Back to Settings': 'Voltar às definições',
+  'Edit names, muscles, equipment and how-to notes, or create and delete exercises.': 'Edita nomes, músculos, equipamento e notas de execução, ou cria e apaga exercícios.', '✓ In plan': '✓ No plano', 'No notes yet. Add them in Settings › Exercise database.': 'Ainda sem notas. Adiciona-as em Definições › Base de dados de exercícios.',
   'compound': 'composto', 'iso': 'isolamento',
 
   /* settings */
@@ -124,7 +128,7 @@ var PT = {
   'Restore a backup': 'Restaurar uma cópia', 'Paste the backup text. This replaces everything on this phone.': 'Cola o texto da cópia. Isto substitui tudo neste telemóvel.',
   'Backup restored': 'Cópia restaurada', 'That doesn\'t look like a Swole Mates backup': 'Isso não parece uma cópia do Swole Mates',
   'Refresh list': 'Atualizar lista', 'AI provider': 'Fornecedor de IA', 'no model yet': 'ainda sem modelo', 'vaporwave desktop': 'ambiente vaporwave',
-  'frosted glass · 3D': 'vidro fosco · 3D', 'OpenRouter (all)': 'OpenRouter (todos)', 'Could not save on this phone': 'Não foi possível guardar neste telemóvel',
+  'frosted glass · 3D': 'vidro fosco · 3D', 'bold cards · charts': 'cartões fortes · gráficos', 'OpenRouter (all)': 'OpenRouter (todos)', 'Could not save on this phone': 'Não foi possível guardar neste telemóvel',
 
   /* coach */
   'Today\'s workout': 'Treino de hoje', 'Next session': 'Próxima sessão', 'My plan': 'O meu plano',
@@ -146,7 +150,7 @@ var PT = {
   'Your program': 'O teu programa', 'Replace all my plans': 'Substituir todos os meus planos', 'Add / update by letter': 'Adicionar / atualizar por letra',
   'READ MY PROGRAM': 'LER O MEU PROGRAMA', 'READ AGAIN': 'LER OUTRA VEZ', 'READ ANOTHER PROGRAM': 'LER OUTRO PROGRAMA', 'APPLY ALL': 'APLICAR TUDO',
   'APPLIED ✓': 'APLICADO ✓', 'See my plans': 'Ver os meus planos', 'from your library': 'da tua biblioteca', 'new exercise': 'exercício novo',
-  '✓ = from your library (keeps its history) · ＋ = new exercise, added to the Library.': '✓ = da tua biblioteca (mantém o histórico) · ＋ = exercício novo, adicionado à Biblioteca.',
+  '✓ = from your library (keeps its history) · ＋ = new exercise, added to your database.': '✓ = da tua biblioteca (mantém o histórico) · ＋ = exercício novo, adicionado à tua base de dados.',
   'Your current plans will be replaced; workout history is kept.': 'Os planos atuais vão ser substituídos; o histórico de treinos fica.',
   'Plans with the same letter are replaced, others added.': 'Planos com a mesma letra são substituídos, os outros são adicionados.',
   'Paste your program first (days, exercises, sets and reps).': 'Cola o teu programa primeiro (dias, exercícios, séries e reps).',
@@ -262,8 +266,9 @@ var PT_RE = [
   [/^Provider: (.+)\. Tap to change$/, 'Fornecedor: $1. Toca para mudar'], [/^Model: (.+)\. Tap to change$/, function (m, a) { return 'Modelo: ' + ptx(a) + '. Toca para mudar'; }],
   [/^Bodyweight over the last (\d+) weigh-ins$/, 'Peso corporal nas últimas $1 pesagens'],
   [/^Key saved \(…(.+)\)(.*)$/, function (m, a, b) { return 'Chave guardada (…' + a + ')' + b.replace(/(\d+) models/, '$1 modelos'); }],
-  [/^(Replace )?(.+) API key$/, function (m, r, a) { return (r ? 'Substituir a chave API ' : 'Chave API ') + a; }],
   [/^Get a key: (.+)$/, function (m, a) { return 'Obter uma chave: ' + a; }],
+  [/^Set (\d+) · (.+)$/, 'Série $1 · $2'], [/^Mini-set (\d+) · (.+)$/, 'Mini-série $1 · $2'], [/^Activation set · (.+)$/, 'Série de ativação · $1'],
+  [/^(Replace )?(.+) API key$/, function (m, r, a) { return (r ? 'Substituir a chave API ' : 'Chave API ') + a; }],
   [/^When you ask the coach, your plans, recent sessions, notes and this week's sets go to (.+) with your key\. Nothing is sent otherwise\.$/,
     'Quando perguntas ao treinador, os teus planos, sessões recentes, notas e séries desta semana vão para $1 com a tua chave. Fora isso, nada é enviado.'],
   [/^Remove (.+) key$/, 'Remover a chave $1'], [/^Connected to (.+)$/, 'Ligado a $1'], [/^Paste your (.+) API key first\.$/, 'Cola primeiro a chave API $1.'],
@@ -275,7 +280,7 @@ var PT_RE = [
       rest.replace(/(\d+) new to your library/, '$1 novo(s) na biblioteca').replace(/(\d+) days a week/, '$1 dias por semana');
   }],
   [/^(\d+) plans? saved · (\d+) new exercises?$/, '$1 plano(s) guardado(s) · $2 exercício(s) novo(s)'],
-  [/^"(.+)": muscles unknown, set them in the Library\.$/, '"$1": músculos desconhecidos, define-os na Biblioteca.'],
+  [/^"(.+)": muscles unknown, set them in Settings › Exercise database\.$/, '"$1": músculos desconhecidos, define-os em Definições › Base de dados de exercícios.'],
   [/^(.+) · (compound|iso)$/, function (m, a, b) { return ptx(a) + ' · ' + (b === 'iso' ? 'isolamento' : 'composto'); }],
   /* AI errors (provider names stay as they are) */
   [/^Couldn't reach (.+) in (\d+) ?s\. Check your internet connection\.$/, 'Não foi possível contactar $1 em $2 s. Verifica a ligação à internet.'],
