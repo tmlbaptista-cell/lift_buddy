@@ -45,7 +45,7 @@ You can also open `app/src/main/assets/www/index.html` in Chrome on a computer t
 - **Ironhouse skin:** weekly training-load bars, a 7-week consistency chart, a monthly attendance calendar and a live workout dial, all from your logged sessions (`iron.js`).
 - **Windows:** every page is made of windows, in all four skins. Tap a title to roll a window up; drag its grip lines, or press and hold the title, to move it. The layout is shared by all skins, saved, and part of backups. Dragging in a plan changes the plan's order; dragging during a workout changes that day only. Settings › Look › Arrange windows does the same with buttons (`windows.js`).
 - **Graphs:** weight, sets and workouts per week or month with all-time totals, and progress per exercise by estimated one-rep max (`trend.js`).
-- **Goldtab skin:** a late-90s desktop look. A load meter shows this week's sets by body part. Four colour sets in Settings › Appearance (`gold.js`).
+- **Goldtab skin:** a late-90s desktop look: bevelled buttons, folder tabs, sunken fields and yellow tabs that stay yellow when a window is rolled up, set in DejaVu Sans. A load meter shows this week's sets by body part. Four colour sets in Settings › Appearance (`gold.js`).
 - **Settings:** skin, OLED black (Kinetic), animations, workouts per week, rest times, Gemini key, backup/restore.
 
 ## Credits
