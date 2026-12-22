@@ -2,7 +2,7 @@
    and a load meter fed by this week's sets. Uses L() and the session helpers in iron.js. */
 'use strict';
 
-var GOLD_SETS = [['gold', 'Gold', 'Dourado', '#FFD21F'], ['leaf', 'Leaf', 'Folha', '#78D63C'], ['slate', 'Dark slate', 'Ardósia escura', '#2C3036'], ['berry', 'Blueberry', 'Mirtilo', '#5A9CF5']];
+var GOLD_SETS = [['gold', 'Gold', 'Dourado', '#FFE14D'], ['leaf', 'Leaf', 'Folha', '#72C738'], ['slate', 'Dark slate', 'Ardósia escura', '#2C3036'], ['berry', 'Blueberry', 'Mirtilo', '#5E9FF5']];
 function goldSet() { var c = S.settings.goldSet; return GOLD_SETS.some(function (g) { return g[0] === c; }) ? c : 'gold'; }
 
 /* This week's sets against the weekly minimum, by body part. */
@@ -16,11 +16,13 @@ function goldLoad() {
 }
 function goldBar(p) { return '<i class="' + (p.pct >= 100 ? 'full' : '') + '" style="height:' + Math.max(5, p.pct) + '%"></i>'; }
 
+var GOLD_CUBE = '<svg viewBox="0 0 24 24" aria-hidden="true" stroke="#141414" stroke-width="1.4" stroke-linejoin="round"><path fill="#FFE14D" d="M12 2l9 5-9 5-9-5z"/><path fill="#2B65AD" d="M3 7l9 5v10l-9-5z"/><path fill="#D93829" d="M21 7l-9 5v10l9-5z"/></svg>';
+
 function vTodayGold() {
   var p = plan(S.next), resting = restingToday(), done = sessionsThisWeek(), per = S.settings.perWeek, load = goldLoad();
   var avg = Math.round(load.reduce(function (a, x) { return a + x.pct; }, 0) / load.length);
   var sets = p.items.reduce(function (a, it) { return a + it.setsMin; }, 0);
-  var h = '<main class="screen"><header class="gbar"><b class="gbrand">' + IRON_BELL + '<span>Goldtab</span></b>' +
+  var h = '<main class="screen"><header class="gbar"><b class="gbrand">' + GOLD_CUBE + '<span>Lift Buddy</span></b>' +
     '<a class="gmini" href="#stats" aria-label="' + L('Weekly sets, ' + avg + '% of target', 'Séries da semana, ' + avg + '% do alvo') + '"><span class="gmbars" aria-hidden="true">' + load.map(goldBar).join('') + '</span><span class="num">' + avg + '%</span></a>' +
     '<button class="btn2 icon" data-act="coach" aria-label="' + esc(T('coach')) + '">' + IC.spark + '</button><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></header>';
 
@@ -41,6 +43,11 @@ function vTodayGold() {
     ['calendar', pane('today:calendar', L('Calendar', 'Calendário'), ironCalendar)]
   ]);
   return h + '</main>' + nav('today');
+}
+/* Above the sets of the current exercise. */
+function goldSets(n, of) {
+  var pct = of ? Math.round(n / of * 100) : 0, t = n + ' / ' + of + ' ' + L('sets', 'séries');
+  return '<div class="gsets"><span class="small">' + t + ' (' + pct + '%)</span><div class="bar" role="progressbar" aria-label="' + t + '" aria-valuenow="' + n + '" aria-valuemax="' + of + '"><i style="width:' + pct + '%"></i></div></div>';
 }
 /* Settings › Appearance: the colour sets. */
 function goldPicker() {

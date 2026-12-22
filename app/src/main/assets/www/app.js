@@ -286,6 +286,7 @@ function activeCard(it, de, e) {
   h += '<div class="row"><span class="grow small muted">' + esc(it.tag === 'up' ? 'You hit the top of the range last time: weight went up.' : it.tag === 'deload' ? 'Lighter today. Build back up.' : last ? 'Last time: ' + last.sets.map(function (s) { return kg(s.kg) + '×' + s.reps; }).join(', ') : 'First time. Pick a weight you can do ' + it.repLo + '–' + it.repHi + ' clean reps with.') + '</span>' +
     '<button class="btn2 icon" data-act="kgStep" data-d="-1" aria-label="Lighter">−</button><button class="btn2 icon" data-act="kgStep" data-d="1" aria-label="Heavier">+</button></div>' +
     '<div class="row"><button class="myo ' + (de.myo ? 'on' : '') + '" role="switch" aria-checked="' + !!de.myo + '" data-act="myo"><span class="myok">' + (de.myo ? 'ON' : 'OFF') + '</span>Myo-reps</button><span class="small muted grow">' + (de.myo ? 'Activation set, then mini-sets with ' + MYO_REST + ' s rest.' : 'Turn on for a fast high-effort finish.') + '</span></div>';
+  if (skin() === 'gold') h += goldSets(doneN, de.sets.length);
   h += '<div class="sets"><div class="sethead" aria-hidden="true"><span>SET</span><span>LAST</span><span>KG</span><span>REPS</span><span></span></div>';
   de.sets.forEach(function (s, i) {
     var ls = last && last.sets[i];
