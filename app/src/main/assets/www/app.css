@@ -442,7 +442,9 @@ body[data-skin="kinetic"] .top{gap:8px}
 @font-face{font-family:"Barlow Condensed";src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2");font-weight:400 600}
 @font-face{font-family:"Barlow Condensed";src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2");font-weight:700 900}
 @font-face{font-family:"Barlow";src:url(fonts/barlow-latin-400-normal.woff2) format("woff2");font-weight:400}
-@font-face{font-family:"Barlow";src:url(fonts/barlow-latin-500-normal.woff2) format("woff2");font-weight:500 900}
+@font-face{font-family:"Barlow";src:url(fonts/barlow-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:"Barlow";src:url(fonts/barlow-latin-600-normal.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Barlow";src:url(fonts/barlow-latin-700-normal.woff2) format("woff2");font-weight:700 900}
 body[data-skin="iron"]{
   --bg:#1F1F1F;--ink:#FFFFFF;--muted:#B5B5B5;--card:#2F2F2F;--soft:#3E3E3E;--track:#454545;
   --accent:#F2655A;--on-accent:#1A1A1A;--good:#C8D6CC;--warn:#F6CF5E;--bad:#FF8F84;
@@ -692,3 +694,53 @@ body[data-skin="mates"]{background-attachment:scroll}
 .winbody>.row>h2.grow{flex-basis:140px}
 .opt{flex-wrap:wrap}
 .opt>.grow{flex:1 1 150px}
+
+/* ================= IRONHOUSE READABILITY: Barlow for text, stronger contrast, knurled-steel texture ================= */
+body[data-skin="iron"]{
+  --ink:#FFFFFF;--muted:#D2D2D2;--card:#272727;--soft:#3B3B3B;--track:#4A4A4A;--accent:#FF7A6E;--on-accent:#111;
+  --font:"Barlow",system-ui,sans-serif;--num:"Barlow",system-ui,sans-serif;
+  font-size:16px;font-variant-numeric:tabular-nums;background-color:#131313;
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 7px);
+}
+body[data-skin="iron"] .card{border:1px solid #454545;background-image:linear-gradient(180deg,rgba(255,255,255,.055),transparent 72px)}
+body[data-skin="iron"] .small,body[data-skin="iron"] .kicker,body[data-skin="iron"] .pill,body[data-skin="iron"] .ipill,body[data-skin="iron"] .ikey,body[data-skin="iron"] .iday,body[data-skin="iron"] .icalh,body[data-skin="iron"] .sethead,body[data-skin="iron"] .itrack>em{font-size:14px}
+body[data-skin="iron"] .sethead,body[data-skin="iron"] .kicker{font-weight:600}
+body[data-skin="iron"] .gstats span,body[data-skin="iron"] .nav a,body[data-skin="iron"] .mchip,body[data-skin="iron"] .myok{font-size:13px}
+body[data-skin="iron"] .gstats b{font-size:26px}
+body[data-skin="iron"] .chip,body[data-skin="iron"] .iweeks,body[data-skin="iron"] .iweeks span{font-size:13px!important}
+body[data-skin="iron"] .iweeks b{font-size:12px!important;font-weight:700;letter-spacing:0}
+body[data-skin="iron"] .ichip,body[data-skin="iron"] label.chip{font-size:14px!important}
+body[data-skin="iron"] .ialert p,body[data-skin="iron"] .gtip,body[data-skin="iron"] .status{font-size:15px;line-height:1.45}
+body[data-skin="iron"] .ialert p{color:#E6E6E6}
+body[data-skin="iron"] .btn2{font-size:15px;font-weight:600}
+body[data-skin="iron"] label.field{font-size:14px!important;font-weight:600}
+body[data-skin="iron"] .grid4 label.field{font-size:13px!important}
+body[data-skin="iron"] .ical span{font-size:15px;font-weight:600}
+body[data-skin="iron"] .mini{font-size:20px;background:#474747}
+body[data-skin="iron"] .link,body[data-skin="iron"] .chip,body[data-skin="iron"] .myo,body[data-skin="iron"] .status,body[data-skin="iron"] .toast,body[data-skin="iron"] .nav a{font-weight:600}
+body[data-skin="iron"] .input::placeholder{color:#C9C9C9}
+body[data-skin="iron"] .setrow .tick{color:#E0E0E0;box-shadow:inset 0 0 0 2px #A8A8A8}
+body[data-skin="iron"] .idial text{font:600 15px "Barlow",sans-serif}
+body[data-skin="iron"] .idinfo>b{letter-spacing:0;font-weight:600}
+/* exercise names: normal case reads faster than condensed capitals */
+body[data-skin="iron"] .exrow b[style]{font-family:var(--font)!important;font-size:18px!important;font-weight:600;line-height:1.2;text-transform:none}
+/* colour cards: lighter coral and deeper purple, each with fine diagonal brushing */
+body[data-skin="iron"] .icoral,body[data-skin="iron"] .icyan,body[data-skin="iron"] .isage,body[data-skin="iron"] .ipurple{border:0;background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.045) 0 1px,transparent 1px 5px)}
+body[data-skin="iron"] .icoral,body[data-skin="iron"] .icyan,body[data-skin="iron"] .isage{--ink:#111;--muted:#111;color:#111}
+body[data-skin="iron"] .icoral{--soft:#FFA096;--accent:#111;--on-accent:#fff;background-color:#FF7A6E}
+body[data-skin="iron"] .icoral .ibox,body[data-skin="iron"] .icoral .itile{background:#FFA096}
+body[data-skin="iron"] .ipurple{--soft:#3734A3;--muted:#fff;background-color:#4B47CC}
+body[data-skin="iron"] .restbar{background:#4B47CC}
+body[data-skin="iron"] .rfill{background:#3734A3}
+body[data-skin="iron"] .nav{border:1px solid #454545;background:#0C0C0C}
+body[data-skin="iron"] .nav a{color:#E6E6E6}
+body[data-skin="iron"] .nav a.on{color:#111}
+@media (max-width:374px){
+  body[data-skin="iron"] .ichip{font-size:13px!important}
+  body[data-skin="iron"] .iday{padding:6px 4px;font-size:13px}
+  body[data-skin="iron"] .chip,body[data-skin="iron"] .iweeks,body[data-skin="iron"] .iweeks span{font-size:12px!important}
+  body[data-skin="iron"] .row>.btn2.grow{font-size:14px}
+}
+body[data-skin="iron"] .btn2.icon{font-size:21px}
+body[data-skin="iron"] .card.num,body[data-skin="iron"] details .num{word-spacing:.5em}
+body[data-skin="iron"] .list li:nth-child(4n+1) .av,body[data-skin="iron"] .iavatar{background:#FF7A6E;color:#111}
