@@ -73,6 +73,7 @@ function cleanState(d) {
   var o = s.settings;
   o.skin = SKINS.some(function (k) { return k[0] === st.skin; }) ? st.skin : 'mates';
   o.motion = st.motion !== false; o.oled = !!st.oled; o.atlas = st.atlas !== false;
+  if (GOLD_SETS.some(function (g) { return g[0] === st.goldSet; })) o.goldSet = st.goldSet;
   if (LANGS.some(function (l) { return l[0] === st.lang; })) o.lang = st.lang;
   o.perWeek = safeInt(st.perWeek, 1, 7, 3); o.restCompound = safeInt(st.restCompound, 15, 600, 150); o.restIso = safeInt(st.restIso, 15, 600, 90);
   return s;

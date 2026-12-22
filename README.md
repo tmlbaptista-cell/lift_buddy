@@ -1,6 +1,6 @@
 # Swole Mates — Android app
 
-A workout logger with three skins: **Swole Mates 95** (VAPOR-OS retro desktop), **Kinetic** (frosted glass, 3D muscle model, OLED black mode) and **Ironhouse** (bold colour cards, charts, attendance calendar, workout dial).
+A workout logger with four skins: **Swole Mates 95** (VAPOR-OS retro desktop), **Kinetic** (frosted glass, 3D muscle model, OLED black mode), **Ironhouse** (bold colour cards, charts, attendance calendar, workout dial) and **Goldtab** (late-90s desktop with yellow window tabs).
 Everything is saved on the phone. The AI coach is optional and uses your own API key from Gemini, Claude, ChatGPT, Mistral, Groq, DeepSeek, xAI or OpenRouter.
 
 ## Get the APK: pick one way
@@ -43,6 +43,7 @@ You can also open `app/src/main/assets/www/index.html` in Chrome on a computer t
 - **AI coach:** pick a provider and model on scroll wheels (model lists are fetched live with your key). Today / Next session / My plan, each with its own questions and kind of change. Test connection explains any problem in plain words.
 - **Kinetic skin:** 3D muscle model you can spin and tap. Each muscle is colored by your real data: amber = trained in the last 48 h, mint = weekly sets on target, blue = below target, grey = not trained this week.
 - **Ironhouse skin:** weekly training-load bars, a 7-week consistency chart, a monthly attendance calendar and a live workout dial, all from your logged sessions (`iron.js`).
+- **Goldtab skin:** tap a window's yellow tab to roll it up. A load meter shows this week's sets by body part. Four colour sets in Settings › Appearance (`gold.js`).
 - **Settings:** skin, OLED black (Kinetic), animations, workouts per week, rest times, Gemini key, backup/restore.
 
 ## Credits

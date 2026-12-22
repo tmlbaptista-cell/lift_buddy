@@ -90,7 +90,7 @@ function nav(on) {
     return '<a href="#' + n[0] + '" class="' + (on === n[0] ? 'on' : '') + '"' + (on === n[0] ? ' aria-current="page"' : '') + '>' + IC[n[1]] + esc(T(n[1])) + '</a>';
   }).join('') + '</nav>';
 }
-function winOpen(title, extra) { return '<section class="card win ' + (extra || '') + '"><div class="winbar"><span>' + esc(title) + '</span><span style="color:var(--accent)">■ ■ ✕</span></div><div class="winbody">'; }
+function winOpen(title, extra) { if (skin() === 'gold') return goldOpen(title, extra); return '<section class="card win ' + (extra || '') + '"><div class="winbar"><span>' + esc(title) + '</span><span style="color:var(--accent)">■ ■ ✕</span></div><div class="winbody">'; }
 var winClose = '</div></section>';
 function backBtn(href, label) { return '<a href="' + href + '" class="btn2 icon" aria-label="' + esc(label || 'Back') + '">' + IC.back + '</a>'; }
 
@@ -98,6 +98,7 @@ function backBtn(href, label) { return '<a href="' + href + '" class="btn2 icon"
 function vToday() {
   if (skin() === 'kinetic') return vTodayKinetic();
   if (skin() === 'iron') return vTodayIron();
+  if (skin() === 'gold') return vTodayGold();
   var p = plan(S.next), resting = restingToday(), done = sessionsThisWeek(), per = S.settings.perWeek;
   var nextList = [1, 2].map(function (k) { var q = plan(S.next + k); return 'Plan ' + q.id + ' (' + q.name + ')'; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', then ');
   var h = '<main class="screen">';
@@ -554,6 +555,7 @@ function vSettings() {
   h += winOpen('look.exe') + '<h2>Look</h2><div class="skins" role="radiogroup" aria-label="Skin">' + SKINS.map(function (k) {
     return '<button class="skin ' + (st.skin === k[0] ? 'on' : '') + '" role="radio" aria-checked="' + (st.skin === k[0]) + '" data-act="skin" data-v="' + k[0] + '"><span class="sw" style="background:' + k[3] + '"></span><b class="small">' + esc(k[1]) + '</b><span class="small muted" style="font-size:11px">' + esc(k[2]) + '</span></button>';
   }).join('') + '</div>';
+  if (st.skin === 'gold') h += goldPicker();
   h += '<div class="row"><span class="grow"><b>Animations</b><br><span class="small muted">Pops, the 3D model spin and other motion.</span></span><button class="btn2 ' + (st.motion ? 'on' : '') + '" role="switch" aria-checked="' + st.motion + '" data-act="motion">' + (st.motion ? 'ON' : 'OFF') + '</button></div>' +
     (st.skin === 'kinetic' ? '<div class="row"><span class="grow"><b>3D muscle model</b><br><span class="small muted">Turn off for the smoothest scrolling on slower phones.<br>Model: “Male Body Muscular System – Anatomy Study” by Ruslan Gadzhiev, CC BY 4.0.</span></span><button class="btn2 ' + (st.atlas !== false ? 'on' : '') + '" role="switch" aria-checked="' + (st.atlas !== false) + '" data-act="atlasToggle">' + (st.atlas !== false ? 'ON' : 'OFF') + '</button></div>' : '') + (st.skin === 'kinetic' ? '<div class="row"><span class="grow"><b>OLED black</b><br><span class="small muted">Pure black for OLED screens. Also on the moon button on Today.</span></span><button class="btn2 ' + (st.oled ? 'on' : '') + '" role="switch" aria-checked="' + !!st.oled + '" data-act="oled">' + (st.oled ? 'ON' : 'OFF') + '</button></div>' : '') + winClose;
   h += winOpen('training.exe') + '<h2>Training</h2>';
@@ -831,7 +833,7 @@ function httpPost(url, headers, body, cb) { httpReq('POST', url, headers, body, 
 
 /* ---------- render + events ---------- */
 function decor() {
-  if (skin() === 'kinetic' || skin() === 'iron') return '';
+  if (skin() === 'kinetic' || skin() === 'iron' || skin() === 'gold') return '';
   if (skin() === 'mates') return '';   // VAPOR-OS: the grid desktop replaces the floating hearts
   if (skin() !== 'mates' || !S.settings.motion) return '';
   var h = '<div class="decor" aria-hidden="true">';
@@ -842,6 +844,7 @@ function render() {
   var route = (location.hash || '#today').slice(1).split('/');
   document.body.setAttribute('data-skin', skin());
   document.body.classList.toggle('still', !S.settings.motion);
+  if (skin() === 'gold') document.body.setAttribute('data-gold', goldSet()); else document.body.removeAttribute('data-gold');
   document.body.classList.toggle('oled', skin() === 'kinetic' && !!S.settings.oled);
   var v = {
     today: vToday, workout: vWorkout, stats: vStats, volume: vVolume, plans: vPlans, library: vLibrary, settings: vSettings,
@@ -952,6 +955,8 @@ var ACT = {
   skin: function (el) { S.settings.skin = el.dataset.v; save(); render(); },
   setLang: function (el) { S.settings.lang = el.dataset.v; save(); render(); },
   motion: function () { S.settings.motion = !S.settings.motion; save(); render(); },
+  goldRoll: function (el) { ui.rolled = ui.rolled || {}; var v = el.dataset.v; ui.rolled[v] = !ui.rolled[v]; render(); },
+  goldSet: function (el) { S.settings.goldSet = el.dataset.v; save(); render(); },
   oled: function () { S.settings.oled = !S.settings.oled; save(); render(); },
   ironMetric: function (el) { ui.ironMetric = el.dataset.v; render(); },
   ironDay: function (el) { ui.ironDay = Number(el.dataset.v); render(); },
