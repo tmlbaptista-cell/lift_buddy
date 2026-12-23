@@ -22,7 +22,7 @@ function vTodayGold() {
   var p = plan(S.next), resting = restingToday(), done = sessionsThisWeek(), per = S.settings.perWeek, load = goldLoad();
   var avg = Math.round(load.reduce(function (a, x) { return a + x.pct; }, 0) / load.length);
   var sets = p.items.reduce(function (a, it) { return a + it.setsMin; }, 0);
-  var h = '<main class="screen"><header class="gbar"><b class="gbrand">' + GOLD_CUBE + '<span>Lift Buddy</span></b>' +
+  var h = '<main class="screen"><header class="gbar"><b class="gbrand">' + (skin() === 'haiku' ? HK_LEAF : GOLD_CUBE) + '<span>Lift Buddy</span></b>' +
     '<a class="gmini" href="#stats" aria-label="' + L('Weekly sets, ' + avg + '% of target', 'Séries da semana, ' + avg + '% do alvo') + '"><span class="gmbars" aria-hidden="true">' + load.map(goldBar).join('') + '</span><span class="num">' + avg + '%</span></a>' +
     '<button class="btn2 icon" data-act="coach" aria-label="' + esc(T('coach')) + '">' + IC.spark + '</button><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></header>';
 
