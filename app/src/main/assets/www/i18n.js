@@ -54,6 +54,7 @@ var STR_PT = {
     saveEx: 'Guardar {ex}', finish: 'Terminar treino', send: 'Confirmar', ask: 'Pergunta ao treinador', doneTitle: 'Treino guardado.'
   }
 };
+STR_PT.haiku = STR_PT.gold;
 
 /* ---------- exact text ---------- */
 var PT = {
@@ -132,7 +133,7 @@ var PT = {
   'Restore a backup': 'Restaurar uma cópia', 'Paste the backup text. This replaces everything on this phone.': 'Cola o texto da cópia. Isto substitui tudo neste telemóvel.',
   'Backup restored': 'Cópia restaurada', 'That doesn\'t look like a Swole Mates backup': 'Isso não parece uma cópia do Swole Mates',
   'Refresh list': 'Atualizar lista', 'AI provider': 'Fornecedor de IA', 'no model yet': 'ainda sem modelo', 'vaporwave desktop': 'ambiente vaporwave',
-  'frosted glass · 3D': 'vidro fosco · 3D', 'bold cards · charts': 'cartões fortes · gráficos', '90s desktop · 4 colours': 'ambiente anos 90 · 4 cores', 'OpenRouter (all)': 'OpenRouter (todos)', 'Could not save on this phone': 'Não foi possível guardar neste telemóvel',
+  'frosted glass · 3D': 'vidro fosco · 3D', 'bold cards · charts': 'cartões fortes · gráficos', '90s desktop · 4 colours': 'ambiente anos 90 · 4 cores', 'modern BeOS · 3 schemes': 'BeOS moderno · 3 esquemas', 'OpenRouter (all)': 'OpenRouter (todos)', 'Could not save on this phone': 'Não foi possível guardar neste telemóvel',
 
   /* coach */
   'Today\'s workout': 'Treino de hoje', 'Next session': 'Próxima sessão', 'My plan': 'O meu plano',

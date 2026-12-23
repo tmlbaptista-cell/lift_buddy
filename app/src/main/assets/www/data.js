@@ -92,12 +92,14 @@ var STR = {
     restTitle: 'Rest', saveEx: 'Save {ex}', finish: 'Finish workout', send: 'Confirm', ask: 'Ask the coach', doneTitle: 'Workout saved.'
   }
 };
+STR.haiku = Object.assign({}, STR.gold, { appName: 'Haiku Next' });
 
 var SKINS = [
   ['mates', 'Swole Mates', 'vaporwave desktop', 'linear-gradient(125deg,#b5f5f5,#c6d4ff 50%,#e0c3fc)'],
   ['kinetic', 'Kinetic', 'frosted glass · 3D', 'radial-gradient(circle at 25% 30%,#A7F3D0,transparent 55%),radial-gradient(circle at 80% 70%,#BAE6FD,transparent 55%),#F5F7FB'],
   ['iron', 'Ironhouse', 'bold cards · charts', 'linear-gradient(90deg,#F2655A 0 25%,#6461EE 25% 50%,#B9EDF6 50% 75%,#F6CF5E 75%)'],
-  ['gold', 'Goldtab', '90s desktop · 4 colours', 'linear-gradient(90deg,#FFD21F 0 58%,transparent 58%) top/100% 34% no-repeat,linear-gradient(#D8D8D8,#D8D8D8) bottom/100% 66% no-repeat,#336699']
+  ['gold', 'Goldtab', '90s desktop · 4 colours', 'linear-gradient(90deg,#FFD21F 0 58%,transparent 58%) top/100% 34% no-repeat,linear-gradient(#D8D8D8,#D8D8D8) bottom/100% 66% no-repeat,#336699'],
+  ['haiku', 'Haiku Next', 'modern BeOS · 3 schemes', 'linear-gradient(180deg,#FFE15A,#F5B400) 0 0/52% 38% no-repeat,linear-gradient(#F8FAFD,#F8FAFD) 0 100%/100% 62% no-repeat,#315A87']
 ];
 
 var COACH_MODES = [

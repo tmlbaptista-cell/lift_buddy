@@ -103,7 +103,7 @@ function backBtn(href, label) { return '<a href="' + href + '" class="btn2 icon"
 function vToday() {
   if (skin() === 'kinetic') return vTodayKinetic();
   if (skin() === 'iron') return vTodayIron();
-  if (skin() === 'gold') return vTodayGold();
+  if (skin() === 'gold' || skin() === 'haiku') return vTodayGold();
   var p = plan(S.next), resting = restingToday(), done = sessionsThisWeek(), per = S.settings.perWeek;
   var nextList = [1, 2].map(function (k) { var q = plan(S.next + k); return 'Plan ' + q.id + ' (' + q.name + ')'; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', then ');
   var h = '<main class="screen">';
@@ -287,6 +287,7 @@ function activeCard(it, de, e) {
     '<button class="btn2 icon" data-act="kgStep" data-d="-1" aria-label="Lighter">−</button><button class="btn2 icon" data-act="kgStep" data-d="1" aria-label="Heavier">+</button></div>' +
     '<div class="row"><button class="myo ' + (de.myo ? 'on' : '') + '" role="switch" aria-checked="' + !!de.myo + '" data-act="myo"><span class="myok">' + (de.myo ? 'ON' : 'OFF') + '</span>Myo-reps</button><span class="small muted grow">' + (de.myo ? 'Activation set, then mini-sets with ' + MYO_REST + ' s rest.' : 'Turn on for a fast high-effort finish.') + '</span></div>';
   if (skin() === 'gold') h += goldSets(doneN, de.sets.length);
+  if (skin() === 'haiku') h += hkLed();
   h += '<div class="sets"><div class="sethead" aria-hidden="true"><span>SET</span><span>LAST</span><span>KG</span><span>REPS</span><span></span></div>';
   de.sets.forEach(function (s, i) {
     var ls = last && last.sets[i];
@@ -425,6 +426,7 @@ function vStats() {
       '<button class="link small" data-act="delSession" data-id="' + s.id + '" style="align-self:flex-start;color:var(--bad)">Delete this workout</button></div></details>';
   });
   w.push(['history', pane('stats:history', L('History', 'Histórico'), b)]);
+  if (skin() === 'haiku') return hkDesk(w.concat([['load', { body: hkPulse }], ['calendar', { body: ironCalendar }], ['records', { body: hkRecords }]]));
   return h + winList('stats', w) + '</main>' + nav('stats');
 }
 
@@ -590,6 +592,7 @@ function vSettings() {
     return '<button class="skin ' + (st.skin === k[0] ? 'on' : '') + '" role="radio" aria-checked="' + (st.skin === k[0]) + '" data-act="skin" data-v="' + k[0] + '"><span class="sw" style="background:' + k[3] + '"></span><b class="small">' + esc(k[1]) + '</b><span class="small muted" style="font-size:11px">' + esc(k[2]) + '</span></button>';
   }).join('') + '</div>';
   if (st.skin === 'gold') b += goldPicker();
+  if (st.skin === 'haiku') b += hkPicker();
   b += '<button class="btn2" data-act="winArrange">' + L('Arrange windows', 'Organizar janelas') + '</button>';
   b += '<div class="row"><span class="grow"><b>Animations</b><br><span class="small muted">Pops, the 3D model spin and other motion.</span></span><button class="btn2 ' + (st.motion ? 'on' : '') + '" role="switch" aria-checked="' + st.motion + '" data-act="motion">' + (st.motion ? 'ON' : 'OFF') + '</button></div>' +
     (st.skin === 'kinetic' ? '<div class="row"><span class="grow"><b>3D muscle model</b><br><span class="small muted">Turn off for the smoothest scrolling on slower phones.<br>Model: “Male Body Muscular System – Anatomy Study” by Ruslan Gadzhiev, CC BY 4.0.</span></span><button class="btn2 ' + (st.atlas !== false ? 'on' : '') + '" role="switch" aria-checked="' + (st.atlas !== false) + '" data-act="atlasToggle">' + (st.atlas !== false ? 'ON' : 'OFF') + '</button></div>' : '') + (st.skin === 'kinetic' ? '<div class="row"><span class="grow"><b>OLED black</b><br><span class="small muted">Pure black for OLED screens. Also on the moon button on Today.</span></span><button class="btn2 ' + (st.oled ? 'on' : '') + '" role="switch" aria-checked="' + !!st.oled + '" data-act="oled">' + (st.oled ? 'ON' : 'OFF') + '</button></div>' : ''); w.push([cur, b]);
@@ -871,7 +874,7 @@ function httpPost(url, headers, body, cb) { httpReq('POST', url, headers, body, 
 
 /* ---------- render + events ---------- */
 function decor() {
-  if (skin() === 'kinetic' || skin() === 'iron' || skin() === 'gold') return '';
+  if (skin() === 'kinetic' || skin() === 'iron' || skin() === 'gold' || skin() === 'haiku') return '';
   if (skin() === 'mates') return '';   // VAPOR-OS: the grid desktop replaces the floating hearts
   if (skin() !== 'mates' || !S.settings.motion) return '';
   var h = '<div class="decor" aria-hidden="true">';
@@ -879,11 +882,12 @@ function decor() {
   return h + '</div>';
 }
 function render() {
-  if (winDrag && (winDrag.on || winDrag.done)) return;   // mid-drag: the drop draws the page
+  if ((winDrag && (winDrag.on || winDrag.done)) || (hkDrag && hkDrag.on)) return;   // mid-drag: the drop draws the page
   var route = (location.hash || '#today').slice(1).split('/');
   document.body.setAttribute('data-skin', skin());
   document.body.classList.toggle('still', !S.settings.motion);
   if (skin() === 'gold') document.body.setAttribute('data-gold', goldSet()); else document.body.removeAttribute('data-gold');
+  if (skin() === 'haiku') document.body.setAttribute('data-haiku', hkSet()); else document.body.removeAttribute('data-haiku');
   document.body.classList.toggle('oled', skin() === 'kinetic' && !!S.settings.oled);
   var v = {
     today: vToday, workout: vWorkout, stats: vStats, volume: vVolume, plans: vPlans, library: vLibrary, settings: vSettings,
@@ -896,7 +900,9 @@ function render() {
   var oldSheet = app.querySelector('.sheet'), sheetKey = ui.sheet ? ui.sheet.type : '', keep = oldSheet && render._sheet === sheetKey ? oldSheet.scrollTop : 0;
   var tabsAt = render._route === route.join('/') ? [].map.call(app.querySelectorAll('.tabs'), function (t) { return t.scrollLeft; }) : [];
   render._sheet = sheetKey; render._route = route.join('/');
+  var deskAt = hkScroll();
   app.innerHTML = html;
+  hkUnscroll(deskAt);
   trDom(app);
   document.documentElement.lang = lang();
   if (focusId && document.getElementById(focusId)) { var el = document.getElementById(focusId); el.focus(); if (el.setSelectionRange && (el.type === 'text' || el.tagName === 'TEXTAREA')) el.setSelectionRange(el.value.length, el.value.length); }
@@ -1077,6 +1083,7 @@ var ACT = {
   importAsk: function () { var t = document.getElementById('importText'); if (t) ui.coach.importText = t.value; importAsk(); },
   importApply: function () { importApply(); }
 };
+Object.keys(HK_ACT).forEach(function (k) { ACT[k] = HK_ACT[k]; });
 
 document.addEventListener('click', function (ev) {
   var el = ev.target.closest('[data-act]');

@@ -76,9 +76,18 @@ function cleanState(d) {
   s.layout = { order: {}, min: {} };
   Object.keys(ly.order || {}).slice(0, 30).forEach(function (p) { if (okKey(p)) s.layout.order[p] = safeList(ly.order[p]).filter(okKey).slice(0, 60); });
   Object.keys(ly.min || {}).slice(0, 200).forEach(function (k) { if (okKey(k)) s.layout.min[k] = ly.min[k] ? 1 : 0; });
+  // The Stats desktop of the Haiku Next skin: each app at most once
+  if (Array.isArray(ly.desk)) {
+    var used = {}; s.layout.desk = [];
+    ly.desk.slice(0, 20).forEach(function (f) {
+      var t = f && typeof f === 'object' ? safeList(f.t).filter(function (k) { var ok = HK_IDS.indexOf(k) >= 0 && !used[k]; if (ok) used[k] = 1; return ok; }) : []; if (!t.length) return;
+      s.layout.desk.push({ t: t, a: t.indexOf(f.a) >= 0 ? f.a : t[0], x: safeInt(f.x, -4000, 4000, 12), y: safeInt(f.y, 0, 4000, 66), w: safeInt(f.w, 260, 4000, 340), h: safeInt(f.h, 150, 4000, 360), o: safeInt(f.o, 0, 4000, 0), s: f.s ? 1 : 0 });
+    });
+  }
   var o = s.settings;
   o.skin = SKINS.some(function (k) { return k[0] === st.skin; }) ? st.skin : 'mates';
   o.motion = st.motion !== false; o.oled = !!st.oled; o.atlas = st.atlas !== false;
+  if (HK_SETS.some(function (g) { return g[0] === st.haikuSet; })) o.haikuSet = st.haikuSet;
   if (GOLD_SETS.some(function (g) { return g[0] === st.goldSet; })) o.goldSet = st.goldSet;
   if (LANGS.some(function (l) { return l[0] === st.lang; })) o.lang = st.lang;
   o.perWeek = safeInt(st.perWeek, 1, 7, 3); o.restCompound = safeInt(st.restCompound, 15, 600, 150); o.restIso = safeInt(st.restIso, 15, 600, 90);

@@ -7,7 +7,8 @@ var TODAY_WINS = {
   mates: ['plan', 'summary', 'trend', 'exercises', 'calendar'],
   kinetic: ['plan', 'summary', 'body', 'trend', 'exercises', 'calendar'],
   iron: ['status', 'plan', 'summary', 'trend', 'exercises', 'calendar'],
-  gold: ['plan', 'summary', 'trend', 'exercises', 'load', 'calendar']
+  gold: ['plan', 'summary', 'trend', 'exercises', 'load', 'calendar'],
+  haiku: ['plan', 'summary', 'trend', 'exercises', 'load', 'calendar']
 };
 var WIN_ALL = ['status', 'plan', 'summary', 'body', 'trend', 'exercises', 'load', 'calendar'];   // Today in every skin
 var STAT_WINS = ['trend', 'lift', 'load', 'muscles', 'calendar', 'bodyweight', 'changes', 'history'];
@@ -19,11 +20,12 @@ function statWins() { return STAT_WINS.filter(function (id) { return skin() === 
    o.fixed: can't be dragged. o.shut: starts rolled up. o.once: forget the state after this workout. o.act: another action for the title. */
 function pane(key, title, body, o) {
   o = o || {};
+  if (skin() === 'haiku' && key.indexOf('stats:') === 0) return { title: title, body: body };   // haiku.js draws these on its desktop
   var once = ui.once || {}, up = o.once ? (key in once ? once[key] : !!o.shut) : winRolled(key, o.shut);
   if (o.act) up = true;
   var nm = skin() === 'mates' ? title.toLowerCase().replace(/[^0-9a-zà-ÿ]+/g, '_').replace(/^_|_$/g, '') + '.exe' : title;
   nm = nm.replace(/_/g, '_\u200b');   // long file names break at an underscore
-  return '<section class="' + (skin() === 'gold' ? '' : 'card ') + 'win pane ' + (o.cls || '') + (up ? ' rolled' : '') + '" data-win="' + esc(key) + '"><div class="phead"><button class="ptab" data-wtab data-act="' + (o.act || (o.once ? 'winOnce' : 'winToggle')) + '" data-v="' + esc(key) + '"' + (o.ex ? ' data-ex="' + esc(o.ex) + '"' : '') + ' data-shut="' + (o.shut ? 1 : 0) + '" aria-expanded="' + !up + '" aria-label="' + esc(title + (o.side || o.under ? ', ' + (o.side || o.under) : '')) + '"' + (o.fixed ? '' : ' aria-description="' + L('Hold and drag to move', 'Prime e arrasta para mover') + '"') + '><i class="pbox" aria-hidden="true"></i><span>' + esc(nm) + (o.under ? '<em class="pside num">' + esc(o.under) + '</em>' : '') + '</span>' + (o.side ? '<em class="pside num">' + esc(o.side) + '</em>' : '') + (o.fixed ? '' : '<i class="pgrip" aria-hidden="true"></i>') + '</button>' + (o.extra || '') + '</div><div class="winbody">' + (up ? '' : typeof body === 'function' ? body() : body) + '</div>' + (o.after || '') + '</section>';
+  return '<section class="' + (skin() === 'gold' || skin() === 'haiku' ? '' : 'card ') + 'win pane ' + (o.cls || '') + (up ? ' rolled' : '') + '" data-win="' + esc(key) + '"><div class="phead"><button class="ptab" data-wtab data-act="' + (o.act || (o.once ? 'winOnce' : 'winToggle')) + '" data-v="' + esc(key) + '"' + (o.ex ? ' data-ex="' + esc(o.ex) + '"' : '') + ' data-shut="' + (o.shut ? 1 : 0) + '" aria-expanded="' + !up + '" aria-label="' + esc(title + (o.side || o.under ? ', ' + (o.side || o.under) : '')) + '"' + (o.fixed ? '' : ' aria-description="' + L('Hold and drag to move', 'Prime e arrasta para mover') + '"') + '><i class="pbox" aria-hidden="true"></i><span>' + esc(nm) + (o.under ? '<em class="pside num">' + esc(o.under) + '</em>' : '') + '</span>' + (o.side ? '<em class="pside num">' + esc(o.side) + '</em>' : '') + (o.fixed ? '' : '<i class="pgrip" aria-hidden="true"></i>') + '</button>' + (o.extra || '') + '</div><div class="winbody">' + (up ? '' : typeof body === 'function' ? body() : body) + '</div>' + (o.after || '') + '</section>';
 }
 
 /* ---------- order and rolled-up state ---------- */
@@ -179,7 +181,7 @@ function winArrangeSheet() {
   var P = winPages(), page = ui.arr || 'today', ids = winOrder(page, P[page][1]);
   return '<div class="row"><h2 class="grow">' + L('Arrange windows', 'Organizar janelas') + '</h2><button class="btn2 sm" data-act="close">' + L('Done', 'Feito') + '</button></div>' +
     '<p class="small muted">' + L('On any page you can also drag the lines on a title, or press and hold the title.', 'Em qualquer página também podes arrastar as linhas do título ou premir e segurar o título.') + '</p>' +
-    '<div class="tabs" role="radiogroup">' + ['today', 'stats', 'settings'].map(function (k) { return '<button class="btn2 sm ' + (k === page ? 'on' : '') + '" role="radio" aria-checked="' + (k === page) + '" data-act="winPage" data-v="' + k + '">' + esc(P[k][0]) + '</button>'; }).join('') + '</div><ul class="list">' +
+    '<div class="tabs" role="radiogroup">' + (skin() === 'haiku' ? ['today', 'settings'] : ['today', 'stats', 'settings']).map(function (k) { return '<button class="btn2 sm ' + (k === page ? 'on' : '') + '" role="radio" aria-checked="' + (k === page) + '" data-act="winPage" data-v="' + k + '">' + esc(P[k][0]) + '</button>'; }).join('') + '</div><ul class="list">' +
     ids.map(function (id, i) {
       var up = !winRolled(page + ':' + id), nm = esc(P.name(id));
       return '<li class="row"><b class="grow">' + nm + '</b><button class="btn2 sm" role="switch" aria-checked="' + up + '" aria-expanded="' + up + '" aria-label="' + nm + ': ' + L('open', 'aberta') + '" data-act="winToggle" data-v="' + page + ':' + id + '">' + (up ? L('Open', 'Aberta') : L('Rolled up', 'Recolhida')) + '</button>' +

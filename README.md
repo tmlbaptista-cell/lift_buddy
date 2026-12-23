@@ -1,6 +1,6 @@
 # Swole Mates — Android app
 
-A workout logger with four skins: **Swole Mates 95** (VAPOR-OS retro desktop), **Kinetic** (frosted glass, 3D muscle model, OLED black mode), **Ironhouse** (bold colour cards, charts, attendance calendar, workout dial) and **Goldtab** (late-90s desktop with yellow window tabs).
+A workout logger with five skins: **Swole Mates 95** (VAPOR-OS retro desktop), **Kinetic** (frosted glass, 3D muscle model, OLED black mode), **Ironhouse** (bold colour cards, charts, attendance calendar, workout dial), **Goldtab** (late-90s desktop with yellow window tabs) and **Haiku Next** (a modern BeOS with frosted windows and a real Stats desktop).
 Everything is saved on the phone. The AI coach is optional and uses your own API key from Gemini, Claude, ChatGPT, Mistral, Groq, DeepSeek, xAI or OpenRouter.
 
 ## Get the APK: pick one way
@@ -43,9 +43,10 @@ You can also open `app/src/main/assets/www/index.html` in Chrome on a computer t
 - **AI coach:** pick a provider and model on scroll wheels (model lists are fetched live with your key). Today / Next session / My plan, each with its own questions and kind of change. Test connection explains any problem in plain words.
 - **Kinetic skin:** 3D muscle model you can spin and tap. Each muscle is colored by your real data: amber = trained in the last 48 h, mint = weekly sets on target, blue = below target, grey = not trained this week.
 - **Ironhouse skin:** weekly training-load bars, a 7-week consistency chart, a monthly attendance calendar and a live workout dial, all from your logged sessions (`iron.js`).
-- **Windows:** every page is made of windows, in all four skins. Tap a title to roll a window up; drag its grip lines, or press and hold the title, to move it. The layout is shared by all skins, saved, and part of backups. Dragging in a plan changes the plan's order; dragging during a workout changes that day only. Settings › Look › Arrange windows does the same with buttons (`windows.js`).
+- **Windows:** every page is made of windows, in all five skins. Tap a title to roll a window up; drag its grip lines, or press and hold the title, to move it. The layout is shared by all skins, saved, and part of backups. Dragging in a plan changes the plan's order; dragging during a workout changes that day only. Settings › Look › Arrange windows does the same with buttons (`windows.js`).
 - **Graphs:** weight, sets and workouts per week or month with all-time totals, and progress per exercise by estimated one-rep max (`trend.js`).
 - **Goldtab skin:** a late-90s desktop look: bevelled buttons, folder tabs, sunken fields and yellow tabs that stay yellow when a window is rolled up, set in DejaVu Sans. A load meter shows this week's sets by body part. Four colour sets in Settings › Appearance (`gold.js`).
+- **Haiku Next skin:** sliding yellow tabs, a Deskbar and three colour schemes (Slate Glass, Classic Light, Midnight Carbon). Stats is a desktop: nine icons open windows you can move, resize, roll up, stack and tidy. The desktop is saved and part of backups (`haiku.js`, `haiku.css`).
 - **Settings:** skin, OLED black (Kinetic), animations, workouts per week, rest times, Gemini key, backup/restore.
 
 ## Credits
