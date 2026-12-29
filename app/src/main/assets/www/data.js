@@ -92,9 +92,11 @@ var STR = {
     restTitle: 'Rest', saveEx: 'Save {ex}', finish: 'Finish workout', send: 'Confirm', ask: 'Ask the coach', doneTitle: 'Workout saved.'
   }
 };
+STR.bumper = Object.assign({}, STR.gold, { appName: 'Bumper' });
 STR.haiku = Object.assign({}, STR.gold, { appName: 'Haiku Next' });
 
 var SKINS = [
+  ['bumper', 'Bumper', '3D studio · real plates', 'radial-gradient(circle at 50% 50%,#C9CDD2 0 9%,#8E0F1A 9.5% 22%,#D81F2C 22.5% 45%,transparent 45.5%) 0 50%/40px 40px no-repeat,radial-gradient(circle at 50% 50%,#C9CDD2 0 9%,#1238A0 9.5% 22%,#1D50D3 22.5% 45%,transparent 45.5%) 50% 50%/40px 40px no-repeat,radial-gradient(circle at 50% 50%,#C9CDD2 0 9%,#DDA900 9.5% 22%,#F7C80A 22.5% 45%,transparent 45.5%) 100% 50%/40px 40px no-repeat,#E9E9E6'],
   ['mates', 'Swole Mates', 'vaporwave desktop', 'linear-gradient(125deg,#b5f5f5,#c6d4ff 50%,#e0c3fc)'],
   ['kinetic', 'Kinetic', 'frosted glass · 3D', 'radial-gradient(circle at 25% 30%,#A7F3D0,transparent 55%),radial-gradient(circle at 80% 70%,#BAE6FD,transparent 55%),#F5F7FB'],
   ['iron', 'Ironhouse', 'bold cards · charts', 'linear-gradient(90deg,#F2655A 0 25%,#6461EE 25% 50%,#B9EDF6 50% 75%,#F6CF5E 75%)'],

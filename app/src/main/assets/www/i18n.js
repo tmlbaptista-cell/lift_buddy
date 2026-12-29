@@ -55,6 +55,7 @@ var STR_PT = {
   }
 };
 STR_PT.haiku = STR_PT.gold;
+STR_PT.bumper = STR_PT.gold;
 
 /* ---------- exact text ---------- */
 var PT = {

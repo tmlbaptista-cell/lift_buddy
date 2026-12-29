@@ -101,6 +101,7 @@ function backBtn(href, label) { return '<a href="' + href + '" class="btn2 icon"
 
 /* ---------- TODAY ---------- */
 function vToday() {
+  if (skin() === 'bumper') return vTodayBumper();
   if (skin() === 'kinetic') return vTodayKinetic();
   if (skin() === 'iron') return vTodayIron();
   if (skin() === 'gold' || skin() === 'haiku') return vTodayGold();
@@ -246,6 +247,7 @@ function vWorkout() {
   var pct = items.length ? Math.round(savedN / items.length * 100) : 0;
   var h = '<main class="screen nonav">';
   h += '<div class="top">' + backBtn('#today', 'Back to Today') + '<div class="bar grow" role="progressbar" aria-label="Exercises saved" aria-valuenow="' + savedN + '" aria-valuemax="' + items.length + '"><i style="width:' + pct + '%"></i></div><b class="num">' + savedN + '/' + items.length + '</b><button class="btn2" data-act="coach">' + IC.spark + ' ' + esc(T('coach')) + '</button></div>';
+  h += bmWorkoutHero();
   if (skin() === 'iron') h += pane('workout:timer', L('Workout timer', 'Tempo de treino'), ironTimer, { cls: 'isage', fixed: true, once: true });
   h += winList('workout', items.map(function (it) {
     var de = d.ex[it.ex], e = S.exercises[it.ex] || {}, key = 'workout:' + it.ex, nm = exName(it.ex);
@@ -382,7 +384,7 @@ function vStats() {
   var ws = weekStart(), cur = setsPerMuscle(ws, Infinity), prev = setsPerMuscle(ws - 7 * 864e5, ws);
   var rows = Object.keys(MUSCLES).filter(function (m) { return cur[m] || prev[m]; }).sort(function (a, b) { return cur[b] - cur[a]; });
   var h = '<main class="screen"><div class="top"><div class="grow"><span class="pill">' + 'WEEK ' + weekNo() + '</span></div><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>';
-  h += '<h1>' + esc(T('statsTitle')) + '</h1>';
+  h += '<h1>' + esc(T('statsTitle')) + '</h1>' + bmStatsHero();
   var w = [
     ['trend', pane('stats:trend', L('Totals', 'Totais'), function () { return trendBody(true); })],
     ['lift', pane('stats:lift', L('Exercise progress', 'Progresso por exercício'), liftBody)]
@@ -488,7 +490,7 @@ function addToPlan(p, exId, setsMin, setsMax, repLo, repHi, kgv) {
 /* ---------- PLANS ---------- */
 function vPlans() {
   var i = Math.min(ui.planTab, S.plans.length - 1), p = S.plans[i];
-  var h = '<main class="screen"><div class="top"><h1 class="grow">Plans</h1><button class="btn2 sm" data-act="importOpen">Paste a plan</button><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>';
+  var h = '<main class="screen"><div class="top"><h1 class="grow">Plans</h1><button class="btn2 sm" data-act="importOpen">Paste a plan</button><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>' + bmPlansHero(p, i);
   h += '<div class="tabs" role="tablist">' + S.plans.map(function (q, k) { return '<button class="btn2 sm ' + (k === i ? 'on' : '') + '" role="tab" aria-selected="' + (k === i) + '" data-act="planTab" data-i="' + k + '">' + esc(q.id + ' · ' + q.name) + (k === S.next ? ' ★' : '') + '</button>'; }).join('') + '<button class="btn2 sm" data-act="addPlan">+ plan</button></div>';
   if (!p) return h + '</main>' + nav('plans');
   h += pane('plans:details', L('Plan ', 'Plano ') + p.id, '<label class="field">Plan name<input class="input" data-in="planName" value="' + esc(p.name) + '"></label>' +
@@ -549,7 +551,7 @@ function vLibrary() {
 /* Read-only page for the workout screen: how to do it and the last sessions. */
 function vHowTo(id) {
   var e = S.exercises[id]; if (!e) { location.hash = '#today'; return ''; }
-  return '<main class="screen nonav"><div class="top">' + backBtn(S.draft ? '#workout' : '#today') + '<h1 class="grow">' + esc(e.name) + '</h1></div>' + winList('exercise', [
+  return '<main class="screen nonav"><div class="top">' + backBtn(S.draft ? '#workout' : '#today') + '<h1 class="grow">' + esc(e.name) + '</h1></div>' + bmHero('body', esc(ironMuscles(e.primary)), e.secondary.length ? L('Helped by ', 'Com ajuda de ') + esc(ironMuscles(e.secondary)) : '') + winList('exercise', [
     ['howto', pane('exercise:howto', L('How to', 'Como fazer'), '<p>' + esc(e.tip || 'No notes yet. Add them in Settings › Exercise database.') + '</p><p class="small muted">' + esc(e.primary.concat(e.secondary).join(', ')) + '</p>')],
     ['sessions', lastSessions(id)]
   ]) + '</main>';
@@ -595,7 +597,7 @@ function vSettings() {
   if (st.skin === 'haiku') b += hkPicker();
   b += '<button class="btn2" data-act="winArrange">' + L('Arrange windows', 'Organizar janelas') + '</button>';
   b += '<div class="row"><span class="grow"><b>Animations</b><br><span class="small muted">Pops, the 3D model spin and other motion.</span></span><button class="btn2 ' + (st.motion ? 'on' : '') + '" role="switch" aria-checked="' + st.motion + '" data-act="motion">' + (st.motion ? 'ON' : 'OFF') + '</button></div>' +
-    (st.skin === 'kinetic' ? '<div class="row"><span class="grow"><b>3D muscle model</b><br><span class="small muted">Turn off for the smoothest scrolling on slower phones.<br>Model: “Male Body Muscular System – Anatomy Study” by Ruslan Gadzhiev, CC BY 4.0.</span></span><button class="btn2 ' + (st.atlas !== false ? 'on' : '') + '" role="switch" aria-checked="' + (st.atlas !== false) + '" data-act="atlasToggle">' + (st.atlas !== false ? 'ON' : 'OFF') + '</button></div>' : '') + (st.skin === 'kinetic' ? '<div class="row"><span class="grow"><b>OLED black</b><br><span class="small muted">Pure black for OLED screens. Also on the moon button on Today.</span></span><button class="btn2 ' + (st.oled ? 'on' : '') + '" role="switch" aria-checked="' + !!st.oled + '" data-act="oled">' + (st.oled ? 'ON' : 'OFF') + '</button></div>' : ''); w.push([cur, b]);
+    (st.skin === 'kinetic' || st.skin === 'bumper' ? '<div class="row"><span class="grow"><b>' + (st.skin === 'bumper' ? L('3D stage', 'Palco 3D') : '3D muscle model') + '</b><br><span class="small muted">Turn off for the smoothest scrolling on slower phones.<br>Model: “Male Body Muscular System – Anatomy Study” by Ruslan Gadzhiev, CC BY 4.0.</span></span><button class="btn2 ' + (st.atlas !== false ? 'on' : '') + '" role="switch" aria-checked="' + (st.atlas !== false) + '" data-act="atlasToggle">' + (st.atlas !== false ? 'ON' : 'OFF') + '</button></div>' : '') + (st.skin === 'kinetic' ? '<div class="row"><span class="grow"><b>OLED black</b><br><span class="small muted">Pure black for OLED screens. Also on the moon button on Today.</span></span><button class="btn2 ' + (st.oled ? 'on' : '') + '" role="switch" aria-checked="' + !!st.oled + '" data-act="oled">' + (st.oled ? 'ON' : 'OFF') + '</button></div>' : ''); w.push([cur, b]);
   cur = 'training'; b = '';
   b += stepper('Workouts per week', 'perWeek', st.perWeek, '');
   b += stepper('Rest, big lifts', 'restCompound', st.restCompound, 's');
@@ -874,7 +876,7 @@ function httpPost(url, headers, body, cb) { httpReq('POST', url, headers, body, 
 
 /* ---------- render + events ---------- */
 function decor() {
-  if (skin() === 'kinetic' || skin() === 'iron' || skin() === 'gold' || skin() === 'haiku') return '';
+  if (skin() === 'kinetic' || skin() === 'iron' || skin() === 'gold' || skin() === 'haiku' || skin() === 'bumper') return '';
   if (skin() === 'mates') return '';   // VAPOR-OS: the grid desktop replaces the floating hearts
   if (skin() !== 'mates' || !S.settings.motion) return '';
   var h = '<div class="decor" aria-hidden="true">';
@@ -913,6 +915,7 @@ function render() {
   if (tabsAt.some(Boolean)) [].forEach.call(app.querySelectorAll('.tabs'), function (t, i) { if (tabsAt[i]) t.scrollLeft = tabsAt[i]; });
   winBind();
   if (skin() === 'kinetic') mountAtlas();
+  bumperSync();
 }
 
 var ACT = {
@@ -921,7 +924,7 @@ var ACT = {
   close: function () { ui.sheet = null; render(); },
   veil: function (el, ev) { if (ev.target === el && ui.sheet && ui.sheet.type !== 'deload') { ui.sheet = null; render(); } },
   toggleRest: function () { var k = dayKey(), i = S.skips.indexOf(k); if (i >= 0) S.skips.splice(i, 1); else S.skips.push(k); S.skips = S.skips.slice(-60); save(); render(); },
-  pickPlan: function (el) { S.next = Number(el.dataset.i); save(); render(); },
+  pickPlan: function (el) { S.next = Number(el.dataset.i); ui.bmEx = ui.bmMus = null; save(); render(); },
   activate: function (el) { ui.once = {}; S.draft.active = el.dataset.ex; save(); render(); },
   tick: function (el) { tick(Number(el.dataset.i)); },
   wheel: function (el) { openWheel(Number(el.dataset.i)); },
@@ -1084,6 +1087,7 @@ var ACT = {
   importApply: function () { importApply(); }
 };
 Object.keys(HK_ACT).forEach(function (k) { ACT[k] = HK_ACT[k]; });
+Object.keys(BM_ACT).forEach(function (k) { ACT[k] = BM_ACT[k]; });
 
 document.addEventListener('click', function (ev) {
   var el = ev.target.closest('[data-act]');

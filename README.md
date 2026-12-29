@@ -1,6 +1,6 @@
 # Swole Mates — Android app
 
-A workout logger with five skins: **Swole Mates 95** (VAPOR-OS retro desktop), **Kinetic** (frosted glass, 3D muscle model, OLED black mode), **Ironhouse** (bold colour cards, charts, attendance calendar, workout dial), **Goldtab** (late-90s desktop with yellow window tabs) and **Haiku Next** (a modern BeOS with frosted windows and a real Stats desktop).
+A workout logger with six skins: **Bumper** (a 3D studio: your plan on a muscle figure, your weight on the real bar), **Swole Mates 95** (VAPOR-OS retro desktop), **Kinetic** (frosted glass, 3D muscle model, OLED black mode), **Ironhouse** (bold colour cards, charts, attendance calendar, workout dial), **Goldtab** (late-90s desktop with yellow window tabs) and **Haiku Next** (a modern BeOS with frosted windows and a real Stats desktop).
 Everything is saved on the phone. The AI coach is optional and uses your own API key from Gemini, Claude, ChatGPT, Mistral, Groq, DeepSeek, xAI or OpenRouter.
 
 ## Get the APK: pick one way
@@ -41,9 +41,10 @@ You can also open `app/src/main/assets/www/index.html` in Chrome on a computer t
 - **Language:** English or Português (Portugal) in Settings › Language. Covers every screen, the built-in exercise names and cues, and dates; the AI coach answers in the chosen language too (`i18n.js`).
 - **Paste a plan:** Plans › *Paste a plan* (or Coach › *Paste a plan*). Paste a whole program in any language or format (a trainer's routine, notes, a spreadsheet) and the AI turns it into plans: each exercise is matched to your library or created with its muscles and equipment, with sets, reps, weight, rest, myo-reps and cues. Check the preview, then **Apply all**. Choose *Replace all my plans* or *Add / update by letter*. Workout history is kept. Pasting JSON in the same shape works without AI (see `import.js`).
 - **AI coach:** pick a provider and model on scroll wheels (model lists are fetched live with your key). Today / Next session / My plan, each with its own questions and kind of change. Test connection explains any problem in plain words.
+- **Bumper skin:** one 3D object per page, drawn live behind the windows. Today shows the plan's muscles on a figure you can turn and tap; a workout loads the actual plates for your weight (20 kg bar) or shows the dumbbell, stack, kettlebell, rings or band, and the big number counts down while you rest; Progress stacks each week by plan; Plans are plates you swipe. Each plan keeps its own colour. Turn the 3D off in Settings › Look (`bumper.js`, `bumper3d.js`, `bumper.css`).
 - **Kinetic skin:** 3D muscle model you can spin and tap. Each muscle is colored by your real data: amber = trained in the last 48 h, mint = weekly sets on target, blue = below target, grey = not trained this week.
 - **Ironhouse skin:** weekly training-load bars, a 7-week consistency chart, a monthly attendance calendar and a live workout dial, all from your logged sessions (`iron.js`).
-- **Windows:** every page is made of windows, in all five skins. Tap a title to roll a window up; drag its grip lines, or press and hold the title, to move it. The layout is shared by all skins, saved, and part of backups. Dragging in a plan changes the plan's order; dragging during a workout changes that day only. Settings › Look › Arrange windows does the same with buttons (`windows.js`).
+- **Windows:** every page is made of windows, in all six skins. Tap a title to roll a window up; drag its grip lines, or press and hold the title, to move it. The layout is shared by all skins, saved, and part of backups. Dragging in a plan changes the plan's order; dragging during a workout changes that day only. Settings › Look › Arrange windows does the same with buttons (`windows.js`).
 - **Graphs:** weight, sets and workouts per week or month with all-time totals, and progress per exercise by estimated one-rep max (`trend.js`).
 - **Goldtab skin:** a late-90s desktop look: bevelled buttons, folder tabs, sunken fields and yellow tabs that stay yellow when a window is rolled up, set in DejaVu Sans. A load meter shows this week's sets by body part. Four colour sets in Settings › Appearance (`gold.js`).
 - **Haiku Next skin:** sliding yellow tabs, a Deskbar and three colour schemes (Slate Glass, Classic Light, Midnight Carbon). Stats is a desktop: nine icons open windows you can move, resize, roll up, stack and tidy. The desktop is saved and part of backups (`haiku.js`, `haiku.css`).
@@ -52,4 +53,4 @@ You can also open `app/src/main/assets/www/index.html` in Chrome on a computer t
 ## Credits
 
 - 3D muscle model: "Male Body Muscular System - Anatomy Study" by Ruslan Gadzhiev ([Sketchfab](https://sketchfab.com/3d-models/male-body-muscular-system-anatomy-study-991eb96938be4d0d8fadee241a1063d3)), licensed CC BY 4.0. Converted and tagged with muscle groups for the app; see `app/src/main/assets/www/vendor/LICENSE-atlas-model.txt`.
-- Three.js (MIT). Fonts: Barlow, Barlow Condensed, Inter, JetBrains Mono, Outfit, Space Mono (SIL OFL).
+- Three.js (MIT). Fonts: Barlow, Barlow Condensed, Inter, JetBrains Mono, Outfit, Space Mono, Archivo (SIL OFL).

@@ -4,6 +4,7 @@
 'use strict';
 
 var TODAY_WINS = {
+  bumper: ['plan', 'summary', 'trend', 'exercises', 'calendar'],
   mates: ['plan', 'summary', 'trend', 'exercises', 'calendar'],
   kinetic: ['plan', 'summary', 'body', 'trend', 'exercises', 'calendar'],
   iron: ['status', 'plan', 'summary', 'trend', 'exercises', 'calendar'],

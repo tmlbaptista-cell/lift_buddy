@@ -26,7 +26,9 @@ var Atlas = (function () {
 
   // Decodes the bundled model (vendor/atlas-model.js) into one mesh with a muscle group per vertex.
   function bytes(b64) { var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+  var geometry = null;
   function modelGeometry() {
+    if (geometry) return geometry;   // Kinetic and Bumper share one copy
     var M = window.ATLAS_MODEL, n = M.n, q = new Uint16Array(bytes(M.pos)), nq = new Int8Array(bytes(M.nrm));
     var pos = new Float32Array(n * 3), nor = new Float32Array(n * 3);
     for (var i = 0; i < n * 3; i++) { var k = i % 3; pos[i] = M.lo[k] + q[i] / 65535 * (M.hi[k] - M.lo[k]); nor[i] = nq[i] / 127; }
@@ -38,7 +40,7 @@ var Atlas = (function () {
     g.setIndex(new THREE.BufferAttribute(new Uint32Array(bytes(M.idx)), 1));
     g.computeBoundingSphere(); g.computeBoundingBox();
     window.ATLAS_MODEL = null;   // free the text copy
-    return g;
+    return (geometry = g);
   }
 
   /* Frames are requested only while something moves, so a still model costs no battery. */
@@ -116,6 +118,8 @@ var Atlas = (function () {
 
   return {
     isReady: function () { return ready; },
+    decoded: function () { return !!geometry; },
+    source: function () { return { geo: modelGeometry(), group: vgroup, names: GROUP_IDS }; },
     mount: function (el, st, sel, pick) {
       if (!window.THREE || !el) return;
       if (!ready) build();
@@ -133,12 +137,21 @@ var Atlas = (function () {
   };
 })();
 
-/* Loads Three.js only when the KINETIC skin needs it. */
-var atlasLoading = false;
+/* Loads a bundled script once. Everyone who asked while it was loading is called when it's there. */
+var scriptWait = {};
+function loadScript(src, have, cb) {
+  if (have()) { cb(); return; }
+  if (scriptWait[src]) { scriptWait[src].push(cb); return; }
+  var q = scriptWait[src] = [cb], s = document.createElement('script'); s.src = src;
+  s.onload = function () { delete scriptWait[src]; q.forEach(function (f) { f(); }); };
+  s.onerror = function () { delete scriptWait[src]; s.remove(); };   // the next render tries again
+  document.head.appendChild(s);
+}
+/* Loads Three.js only when a 3D skin needs it. */
 function loadAtlasLibs(cb) {
-  if (window.THREE && THREE.OrbitControls && (window.ATLAS_MODEL || Atlas.isReady())) { cb(); return; }
-  if (atlasLoading) return; atlasLoading = true;
-  var a = document.createElement('script'); a.src = 'vendor/three.min.js';
-  a.onload = function () { var b = document.createElement('script'); b.src = 'vendor/OrbitControls.js'; b.onload = function () { if (window.ATLAS_MODEL) { cb(); return; } var m = document.createElement('script'); m.src = 'vendor/atlas-model.js'; m.onload = cb; document.head.appendChild(m); }; document.head.appendChild(b); };
-  document.head.appendChild(a);
+  loadScript('vendor/three.min.js', function () { return !!window.THREE; }, function () {
+    loadScript('vendor/OrbitControls.js', function () { return !!THREE.OrbitControls; }, function () {
+      loadScript('vendor/atlas-model.js', function () { return !!window.ATLAS_MODEL || Atlas.decoded() || Atlas.isReady(); }, cb);
+    });
+  });
 }
