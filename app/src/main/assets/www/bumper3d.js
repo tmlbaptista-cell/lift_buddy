@@ -18,7 +18,7 @@ var Stage3D = (function () {
   var W = 0, H = 0, inset = { top: 70, bottom: 0 }, still = false, shown = false, mode = '', raf = 0, dirty = true, last = 0, slow = 0, ratio = 2;
   var cam = { d: 10, el: 0.1, x: 0, y: 0, z: 0 }, aim = null, box = { w: 3, h: 3, x: 0, y: 0, z: 0, el: 0.1, fov: 26 };
   var groups = {}, spin = { yaw: 0, to: 0, v: 0, drag: false, idle: 0, t: 0 };
-  var tweens = [], cb = {}, tint = null, scrolled = 0;
+  var tweens = [], cb = {}, tint = null, night = false, glow = null, hemi, rims = [], envs = {};
 
   /* ---------- small helpers ---------- */
   function srgb(c) { return new THREE.Color(c).convertSRGBToLinear(); }
@@ -101,11 +101,14 @@ var Stage3D = (function () {
   function plate(kg) { var s = PSIZE[kg]; var g = plateBody(s[0] * K, s[1] * K, PLATE_CSS[kg], String(kg), 'KG'); g.userData = { kg: kg, t: s[1] * K }; return g; }
 
   /* ---------- set-up ---------- */
-  function studio() {
+  function studio(dim) {
     // Soft boxes around a white room: what the steel reflects.
     var s = new THREE.Scene(), add = function (w, h, x, y, z, v) { var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
-    s.add(new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.13, 0.13, 0.14), side: THREE.BackSide })));
+    s.add(new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: dim ? new THREE.Color(0.012, 0.012, 0.014) : new THREE.Color(0.13, 0.13, 0.14), side: THREE.BackSide })));
+    if (dim) { add(5, 1.6, 0, 9, 2, 6); add(1, 9, -9, 2, 2, 5); add(1, 9, 9, 2, -1, 5); add(6, 0.8, 0, 3, -9, 4); add(0.7, 6, 4, 1, 9, 1.6); }
+    else {
     add(9, 5, 0, 9, 1, 5.2); add(3, 9, -9, 2, 3, 4); add(2, 9, 9, 1, -2, 3.4); add(8, 1.4, 0, 2, -9, 4); add(1.6, 7, 4, 1, 9, 3); add(14, 6, 0, -9.5, 0, 0.3);
+    }
     var p = new THREE.PMREMGenerator(renderer), t = p.fromScene(s, 0.035).texture; p.dispose(); return t;
   }
   function init(el, callbacks) {
@@ -115,16 +118,22 @@ var Stage3D = (function () {
     renderer.outputEncoding = THREE.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setClearColor(0, 0);
     ratio = Math.min(window.devicePixelRatio || 1, 2); renderer.setPixelRatio(ratio);
     var c = renderer.domElement; c.setAttribute('role', 'img'); el.appendChild(c);
-    scene = new THREE.Scene(); scene.environment = studio();
+    scene = new THREE.Scene(); scene.environment = envs.day = studio(false);
     camera = new THREE.PerspectiveCamera(26, 1, 0.1, 120);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8f8a88, 0.3));
+    hemi = new THREE.HemisphereLight(0xffffff, 0x8f8a88, 0.3); scene.add(hemi);
     key = new THREE.DirectionalLight(0xffffff, 0.92); key.position.set(-3.5, 7, 5.5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 5; key.shadow.normalBias = 0.025; key.shadow.bias = -0.0006;
     scene.add(key); scene.add(key.target);
     var rim = new THREE.DirectionalLight(0xffffff, 0.5); rim.position.set(5, 4, -5); scene.add(rim);
-    floorMat = new THREE.ShadowMaterial({ opacity: 0.3 }); floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), floorMat); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+    // Only lit in the dark: an edge in the plan's colour, and a pool of light on the floor.
+    var side = new THREE.DirectionalLight(0xffffff, 0); side.position.set(-6, 2.5, -4); scene.add(side); rims = [rim, side];
+    glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.5, map: texture('glow', 512, 512, function (x) {
+      var d = x.createImageData(512, 512); for (var i = 0; i < 262144; i++) { var r = Math.hypot(i % 512 - 255.5, (i >> 9) - 255.5) / 255.5, v = Math.pow(Math.max(0, 1 - r), 2.2) * 255; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = 255; d.data[i * 4 + 3] = v > 0 ? Math.max(0, v + Math.random() * 3 - 1.5) : 0; } x.putImageData(d, 0, 0);   // the grain hides banding on black
+    }) }));
+    glow.rotation.x = -Math.PI / 2; glow.visible = false; glow.renderOrder = -2; scene.add(glow);
+    floorMat = new THREE.ShadowMaterial({ opacity: 0.3 }); floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), floorMat); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.renderOrder = -1; scene.add(floor);
     ['body', 'gear', 'tower', 'plans'].forEach(function (k) { groups[k] = new THREE.Group(); groups[k].visible = false; scene.add(groups[k]); });
     c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); });
-    c.addEventListener('webglcontextrestored', function () { scene.environment = studio(); dirty = true; wake(); });
+    c.addEventListener('webglcontextrestored', function () { envs = {}; scene.environment = studio(night); envs[night ? 'night' : 'day'] = scene.environment; dirty = true; wake(); });
     document.addEventListener('visibilitychange', function () { last = 0; wake(); });
     pointer(c);
     return (ok = true);
@@ -180,7 +189,7 @@ var Stage3D = (function () {
     if (camera.fov !== cam.f) { camera.fov = cam.f; camera.updateProjectionMatrix(); }
     camera.position.set(cam.x, cam.y + Math.sin(cam.el) * cam.d, cam.z + Math.cos(cam.el) * cam.d); camera.lookAt(cam.x, cam.y, cam.z);
   }
-  function light(r, y) { key.target.position.set(0, y, 0); key.position.set(-3.5, y + 7, 5.5); var s = key.shadow.camera; s.left = s.bottom = -r; s.right = s.top = r; s.near = 0.5; s.far = 24; s.updateProjectionMatrix(); }
+  function light(r, y) { glow.position.y = floor.position.y - 0.004; glow.scale.setScalar(r * 1.75); if (night) floorMat.opacity = 0.8; key.target.position.set(0, y, 0); key.position.set(-3.5, y + 7, 5.5); var s = key.shadow.camera; s.left = s.bottom = -r; s.right = s.top = r; s.near = 0.5; s.far = 24; s.updateProjectionMatrix(); }
 
   function wake() { if (!raf && ok && shown && !document.hidden) raf = requestAnimationFrame(step); }
   function step(now) {
@@ -226,7 +235,7 @@ var Stage3D = (function () {
     var g = new THREE.BufferGeometry(); g.setAttribute('position', src.geo.attributes.position); g.setAttribute('normal', src.geo.attributes.normal); g.setIndex(src.geo.index);
     g.setAttribute('aG', new THREE.BufferAttribute(src.group, 1)); g.boundingSphere = src.geo.boundingSphere; g.boundingBox = src.geo.boundingBox;
     var cols = []; for (var i = 0; i < 16; i++) cols.push(srgb(PLASTER));
-    var m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.34 });
+    var m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.34 }); mats.plaster = m;
     // One colour per muscle, looked up on the graphics chip, so changing them costs nothing.
     m.onBeforeCompile = function (s) {
       s.uniforms.uG = { value: cols };
@@ -247,10 +256,10 @@ var Stage3D = (function () {
     if (fresh) { spin.to = yaw; spin.yaw = still ? yaw : yaw - 2.1; }
     else if (fig.view !== o.view) { var n = Math.round((spin.to - yaw) / (2 * Math.PI)); spin.to = yaw + n * 2 * Math.PI; if (spin.to - spin.yaw > Math.PI) spin.to -= 2 * Math.PI; if (spin.yaw - spin.to > Math.PI) spin.to += 2 * Math.PI; spin.v = 0; spin.t = 0; }
     fig.view = o.view;
-    var lit = JSON.stringify([o.main, o.help, o.colour]);
+    var lit = JSON.stringify([o.main, o.help, o.colour, night]);
     if (lit !== fig.lit) {
-      fig.lit = lit; var base = srgb(PLASTER), hot = srgb(o.colour), from = fig.cols.map(function (c) { return c.clone(); });
-      var to = fig.cols.map(function (c, i) { var id = fig.names[i], x = base.clone(); if (!i || !id) return x; return o.main.indexOf(id) >= 0 ? hot.clone() : o.help.indexOf(id) >= 0 ? x.lerp(hot, 0.3) : x; });
+      fig.lit = lit; var base = srgb(night ? '#A7A29D' : PLASTER), hot = srgb(o.colour), from = fig.cols.map(function (c) { return c.clone(); });
+      var to = fig.cols.map(function (c, i) { var id = fig.names[i], x = base.clone(); if (!i || !id) return x; return o.main.indexOf(id) >= 0 ? hot.clone() : o.help.indexOf(id) >= 0 ? x.lerp(hot, night ? 0.4 : 0.3) : x; });
       tween('lit', fresh ? 0.45 : 0, 0.6, ease, function (t) { fig.cols.forEach(function (c, i) { c.copy(from[i]).lerp(to[i], t); }); });
     }
     var lo = 9, hi = -9; fig.names.forEach(function (id, i) { if (i && o.main.indexOf(id) >= 0) { lo = Math.min(lo, fig.at[i][0]); hi = Math.max(hi, fig.at[i][1]); } });
@@ -390,7 +399,7 @@ var Stage3D = (function () {
   function colourFor(kg) { return (BELL.filter(function (b) { return kg <= b[0] * 1.2; })[0] || BELL[6])[1]; }
   /* o.kind = equipment, o.kg = weight, o.id = exercise, o.max = heaviest useful pin. */
   function equipment(o) {
-    var fresh = show('gear', o.colour), kind = o.kind === 'smith' ? 'barbell' : o.kind === 'cable' || o.kind === 'machine' ? 'stack' : o.kind, same = !fresh && gear.kind === kind && gear.id === o.id && gear.colour === o.colour;
+    var fresh = show('gear', o.colour), kind = o.kind === 'smith' ? 'barbell' : o.kind === 'cable' || o.kind === 'machine' ? 'stack' : o.kind, same = !fresh && gear.night === night && gear.kind === kind && gear.id === o.id && gear.colour === o.colour;
     if (same && gear.kg === o.kg) { if (gear.reps !== o.reps) { if (o.reps > gear.reps) lift(); gear.reps = o.reps; } return; }
     var rebuild = !same || kind === 'dumbbell' || kind === 'kettlebell' || kind === 'bodyweight' || kind === 'band', g = groups.gear;
     if (rebuild) {
@@ -399,7 +408,7 @@ var Stage3D = (function () {
       else if (kind === 'stack') stack(gear.parts, o.colour);
       else (kind === 'dumbbell' ? dumbbell : kind === 'kettlebell' ? kettlebell : kind === 'band' ? band : rings)(gear.parts, o.kg, o.colour);
     }
-    gear.kind = kind; gear.id = o.id; gear.kg = o.kg; gear.reps = o.reps; gear.colour = o.colour;
+    gear.kind = kind; gear.id = o.id; gear.kg = o.kg; gear.reps = o.reps; gear.colour = o.colour; gear.night = night;
     var p = gear.parts; floor.position.y = 0; floorMat.opacity = 0.34; light(4.6, 1);
     var yaw = 0, b;
     if (kind === 'barbell') { load(platesPerSide(o.kg, 20).list, rebuild); p.position.y = barY(); yaw = -0.98; b = { w: 5, h: 2.15, x: 0.22, y: Math.max(0.85, barY()), z: 0, el: 0.17, fov: 34 }; }
@@ -444,7 +453,7 @@ var Stage3D = (function () {
     if (tower.mesh) {
       var paint = function () {
         var fade = srgb(o.colour);
-        tower.cells.forEach(function (c, k) { var x = srgb(c[2]); if (c[0] !== o.sel) x.lerp(fade, 0.3); tower.mesh.setColorAt(k, x); }); tower.mesh.instanceColor.needsUpdate = true; dirty = true; wake();
+        tower.cells.forEach(function (c, k) { var x = srgb(c[2]); if (c[0] !== o.sel) x.lerp(fade, night ? 0.62 : 0.3); tower.mesh.setColorAt(k, x); }); tower.mesh.instanceColor.needsUpdate = true; dirty = true; wake();
       }, m4 = new THREE.Matrix4(), put = function (time) {
         tower.cells.forEach(function (c, k) {
           var q = pos(c[0]), a = time == null ? 1 : Math.max(0, Math.min(1, (time * 1.9 - c[0] * 0.055 - c[1] * 0.045) / 0.45)), s = a > 0 ? 1 : 0.0001;
@@ -490,6 +499,19 @@ var Stage3D = (function () {
       var same = w === W && h === H; W = w; H = h; inset = { top: top, bottom: bottom };
       if (!same) { renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
       aim = goal(); for (var k in aim) cam[k] = aim[k]; aim = null; dirty = true; wake();
+    },
+    /* OLED: low light, coloured edges and a glow on the floor in place of a bright room. */
+    dark: function (on, colour) {
+      if (!ok) return;
+      if (on !== night) {
+        night = on; var k = on ? 'night' : 'day'; scene.environment = envs[k] || (envs[k] = studio(on));
+        hemi.intensity = on ? 0.07 : 0.3; key.intensity = on ? 0.78 : 0.92; glow.visible = on;
+        black().color.copy(srgb(on ? '#2C2D31' : '#1D1E21')); black().roughness = on ? 0.4 : 0.48; mat('foot', { color: srgb('#C9C9C5'), roughness: 0.8 }).color.copy(srgb(on ? '#2A2B2F' : '#C9C9C5'));
+        if (mats.plaster) mats.plaster.envMapIntensity = on ? 0.5 : 0.34;
+        dirty = true;
+      }
+      var c = srgb(colour || '#FFFFFF'); glow.material.color.copy(c);
+      rims[0].color.copy(on ? c.clone().lerp(srgb('#FFFFFF'), 0.25) : srgb('#FFFFFF')); rims[0].intensity = on ? 1.7 : 0.5; rims[1].color.copy(rims[0].color); rims[1].intensity = on ? 1.1 : 0; dirty = true; wake();
     },
     still: function (v) { still = v; if (!v) return; spin.t = 99; spin.v = 0; var t = tweens; tweens = []; t.forEach(function (x) { x.fn(1); if (x.done) x.done(); }); },
     label: function (t) { if (renderer) renderer.domElement.setAttribute('aria-label', t); },

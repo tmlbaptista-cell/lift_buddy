@@ -3,13 +3,19 @@
    Plans = one plate per plan. This file decides what the stage shows; every number comes from the saved data. */
 'use strict';
 
-/* Colours of competition plates: each plan keeps its own. g = ground, i = text on it, w = the big word, m = marks on white. */
+/* Colours of competition plates: each plan keeps its own. g = ground, i = text on it, w = the big word, m = marks on white.
+   d = the plan's colour on OLED black, di = text on that, dw = the big word on black. */
 var BM_PAL = [
-  { g: '#D81F2C', i: '#FFFFFF', w: '#A20D1A', m: '#D81F2C' }, { g: '#1D50D3', i: '#FFFFFF', w: '#1238A0', m: '#1D50D3' }, { g: '#F7C80A', i: '#141414', w: '#DDA900', m: '#A87900' },
-  { g: '#0F7A45', i: '#FFFFFF', w: '#085A31', m: '#0F7A45' }, { g: '#1B1C1F', i: '#FFFFFF', w: '#34363B', m: '#1B1C1F' }, { g: '#E8590C', i: '#141414', w: '#C24200', m: '#C24200' }
+  { g: '#D81F2C', i: '#FFFFFF', w: '#A20D1A', m: '#D81F2C', d: '#E0222F', di: '#FFFFFF', dw: '#B3121E' }, { g: '#1D50D3', i: '#FFFFFF', w: '#1238A0', m: '#1D50D3', d: '#3868F2', di: '#FFFFFF', dw: '#1E48C4' }, { g: '#F7C80A', i: '#141414', w: '#DDA900', m: '#946A00', d: '#FFCF14', di: '#141414', dw: '#C79500' },
+  { g: '#0F7A45', i: '#FFFFFF', w: '#085A31', m: '#0F7A45', d: '#1FB868', di: '#07170E', dw: '#0E7A43' }, { g: '#1B1C1F', i: '#FFFFFF', w: '#34363B', m: '#1B1C1F', d: '#ECECE8', di: '#141414', dw: '#77787C' }, { g: '#E8590C', i: '#141414', w: '#C24200', m: '#C24200', d: '#FF7426', di: '#141414', dw: '#B94700' }
 ];
-var BM_PLAIN = { g: '#E9E9E6', i: '#141414', w: '#141414', m: '#1D50D3' };
-function bmPal(p) { if (!p) return BM_PLAIN; var i = 'ABCDEFGHIJ'.indexOf(p.id); return BM_PAL[(i < 0 ? S.plans.indexOf(p) : i) % BM_PAL.length]; }
+var BM_PLAIN = { g: '#E9E9E6', i: '#141414', w: '#141414', m: '#1D50D3', d: '#3868F2', di: '#FFFFFF', dw: '#FFFFFF' };
+function bmDark() { return !!S.settings.oled; }
+/* c = the plan's own colour, ci = text on it; on OLED black the ground is always pure black. */
+function bmLook(b) { return bmDark() ? { g: '#000000', i: '#FFFFFF', w: b.dw, m: b.d, c: b.d, ci: b.di } : { g: b.g, i: b.i, w: b.w, m: b.m, c: b.g, ci: b.i }; }
+function bmPal(p) { if (!p) return bmLook(BM_PLAIN); var i = 'ABCDEFGHIJ'.indexOf(p.id); return bmLook(BM_PAL[(i < 0 ? S.plans.indexOf(p) : i) % BM_PAL.length]); }
+var BM_MOON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+var BM_SUN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/><circle cx="12" cy="12" r="8"/></svg>';
 function bmName(s) { return lang() === 'pt' ? trText(s) : s; }
 function bmOn() { return S.settings.atlas !== false; }
 
@@ -43,12 +49,12 @@ function vTodayBumper() {
     sub = p.items.length + (p.items.length === 1 ? L(' exercise', ' exercício') : L(' exercises', ' exercícios')) + ' · ' + sets + '+ ' + L('sets', 'séries') + ' · ~' + planMinutes(p) + ' min';
   }
   var chip = function (id, name) { var on = !ui.bmMus && (id || null) === ex; return '<button class="btn2 sm ' + (on ? 'on' : '') + '" role="radio" aria-checked="' + on + '" data-act="bmEx" data-v="' + esc(id) + '">' + esc(name) + '</button>'; };
-  var h = '<main class="screen"><div class="top"><b class="bbrand">Lift Buddy</b><span class="spacer"></span><button class="btn2 icon" data-act="coach" aria-label="' + esc(T('coach')) + '">' + IC.spark + '</button><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>';
+  var h = '<main class="screen"><div class="top"><b class="bbrand">Lift Buddy</b><span class="spacer"></span><button class="btn2 icon" data-act="oled" aria-label="' + (bmDark() ? L('Colour mode', 'Modo a cores') : L('OLED black mode', 'Modo preto OLED')) + '" aria-pressed="' + bmDark() + '">' + (bmDark() ? BM_SUN : BM_MOON) + '</button><button class="btn2 icon" data-act="coach" aria-label="' + esc(T('coach')) + '">' + IC.spark + '</button><a class="btn2 icon" href="#settings" aria-label="Settings">' + IC.gear + '</a></div>';
   h += '<h1 class="bsr">' + esc(bmName(p.name)) + '</h1>';
   h += bmHero('body', head, sub, p.items.length ? '<div class="tabs" role="radiogroup" aria-label="' + L('Show on the figure', 'Mostrar na figura') + '">' + chip('', L('All', 'Todos')) + p.items.map(function (q) { return chip(q.ex, exName(q.ex)); }).join('') + '</div>' : '');
 
   var b = '<div class="bplans" role="radiogroup" aria-label="Plan for today">' + S.plans.map(function (q, i) {
-    var on = q === p; return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" style="--c:' + bmPal(q).g + ';--ci:' + bmPal(q).i + '" data-act="pickPlan" data-i="' + i + '"><i>' + esc(q.id) + '</i><span>' + esc(q.name) + '</span></button>';
+    var on = q === p; return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" style="--c:' + bmPal(q).c + ';--ci:' + bmPal(q).ci + '" data-act="pickPlan" data-i="' + i + '"><i>' + esc(q.id) + '</i><span>' + esc(q.name) + '</span></button>';
   }).join('') + '</div>';
   if (S.draft) b += '<a class="btn" href="#workout">' + L('Continue workout', 'Continuar treino') + '</a>';
   else if (resting) b += '<button class="btn" data-act="toggleRest">' + esc(T('undo')) + '</button>';
@@ -96,7 +102,7 @@ function bmWeeks() {
   var max = Math.max.apply(null, cols.map(function (c) { return c.v; })) || 1, one = met === 'n' ? Math.max(1, max / 15) : max / 15;
   cols.forEach(function (c) {
     c.discs = []; var sum = 0, put = 0;
-    Object.keys(c.by).sort().forEach(function (id) { sum += c.by[id]; var to = Math.max(put, Math.round(sum / one)), p = S.plans.filter(function (q) { return q.id === id; })[0]; while (put < to) { c.discs.push(p ? bmPal(p).g : '#8C8E92'); put++; } });
+    Object.keys(c.by).sort().forEach(function (id) { sum += c.by[id]; var to = Math.max(put, Math.round(sum / one)), p = S.plans.filter(function (q) { return q.id === id; })[0]; while (put < to) { c.discs.push(p ? bmPal(p).c : '#8C8E92'); put++; } });
     if (c.v && !c.discs.length) c.discs.push('#8C8E92');
   });
   var sel = ui.trSel != null && ui.trSel < 12 ? ui.trSel : b[11][met] ? 11 : 10;
@@ -106,7 +112,7 @@ function bmStatsHero() {
   if (skin() !== 'bumper') return '';
   var w = bmWeeks(), x = w.b[w.sel], c = w.cols[w.sel], ids = Object.keys(c.by).sort();
   var head = w.unit === 'm' ? trendDate(x.start, { month: 'long', year: 'numeric' }) : L('Week of ', 'Semana de ') + trendDate(x.start, { day: 'numeric', month: 'short' });
-  return bmHero('tower', esc(head), ids.length ? ids.map(function (id) { var p = S.plans.filter(function (q) { return q.id === id; })[0]; return bmDot(p ? bmPal(p).g : '#8C8E92') + esc(p ? bmName(p.name) : L('Plan ', 'Plano ') + id) + ' ' + trendVal(c.by[id], w.met); }).join('<i class="bgap"></i>') : L('No workouts logged', 'Sem treinos registados'));
+  return bmHero('tower', esc(head), ids.length ? ids.map(function (id) { var p = S.plans.filter(function (q) { return q.id === id; })[0]; return bmDot(p ? bmPal(p).c : '#8C8E92') + esc(p ? bmName(p.name) : L('Plan ', 'Plano ') + id) + ' ' + trendVal(c.by[id], w.met); }).join('<i class="bgap"></i>') : L('No workouts logged', 'Sem treinos registados'));
 }
 
 /* ---------- PLANS ---------- */
@@ -124,14 +130,14 @@ function bmState() {
     p = curPlan(); w = bmLoad();
     return { mode: 'gear', pal: bmPal(p), word: w ? (w.kind === 'bodyweight' ? (w.kg ? '+' + kg(w.kg) : 'BW') : kg(w.kg)) : L('Done', 'Feito'), gear: w, label: w ? exName(w.id) + ', ' + kg(w.kg) + ' kg' : '' };
   }
-  if (r[0] === 'stats') { w = bmWeeks(); return { mode: 'tower', pal: BM_PLAIN, word: ironNum(w.b[w.sel][w.met]), unit: w.met === 'kg' ? 'kg' : '', weeks: w, label: L('Training weeks as stacks. Tap a stack to read it.', 'Semanas de treino em pilhas. Toca numa pilha para a ler.') }; }
+  if (r[0] === 'stats') { w = bmWeeks(); return { mode: 'tower', pal: bmLook(BM_PLAIN), word: ironNum(w.b[w.sel][w.met]), unit: w.met === 'kg' ? 'kg' : '', weeks: w, label: L('Training weeks as stacks. Tap a stack to read it.', 'Semanas de treino em pilhas. Toca numa pilha para a ler.') }; }
   if (r[0] === 'plans') { var i = Math.min(ui.planTab, S.plans.length - 1); p = S.plans[i]; return { mode: 'plans', pal: bmPal(p), word: p ? bmName(p.name) : '', sel: i, label: L('Your plans as plates. Swipe to switch.', 'Os teus planos em discos. Desliza para mudar.') }; }
   if (r[0] === 'how' && S.exercises[r[1]]) { p = S.draft ? curPlan() : p; return { mode: 'body', pal: bmPal(p), word: '', ids: [r[1]], near: true, view: 'how' + r[1], label: L('Muscles used', 'Músculos usados') }; }
   if (r[0] === 'today' || r[0] === '') {
     var ex = p.items.some(function (it) { return it.ex === ui.bmEx; }) ? ui.bmEx : null;
     return { mode: 'body', pal: bmPal(p), word: bmName(p.name), ids: ex ? [ex] : p.items.map(function (it) { return it.ex; }), near: !!ex, mus: ui.bmMus, view: p.id + ':' + (ui.bmMus || ex || ''), label: L('Muscles trained by this plan. Drag to turn, tap a muscle to see its sets.', 'Músculos treinados neste plano. Arrasta para rodar, toca num músculo para ver as séries.') };
   }
-  return { mode: '', pal: BM_PLAIN, word: '' };
+  return { mode: '', pal: bmLook(BM_PLAIN), word: '' };
 }
 /* The big word behind the object, as wide as the screen allows. While you rest it counts down. */
 function bmWord(text, unit) {
@@ -155,7 +161,7 @@ function bumperSync() {
   bm.el.style.display = '';
   var s = bmState(), P = s.pal, hero = document.querySelector('.bhero'), st = body.style;
   body.setAttribute('data-b', s.mode || 'none');
-  st.setProperty('--ground', P.g); st.setProperty('--gink', P.i); st.setProperty('--word', P.w); st.setProperty('--mark', P.m); st.setProperty('--accent', P.m);
+  st.setProperty('--ground', P.g); st.setProperty('--gink', P.i); st.setProperty('--word', P.w); st.setProperty('--mark', P.m); st.setProperty('--accent', P.m); st.setProperty('--pc', P.c); st.setProperty('--pci', P.ci);
   if (!s.mode || !hero) { bm.live = false; Stage3D.pause(); bm.key = ''; bm.word.textContent = ''; return; }
   bm.live = true;
   var bottom = hero.offsetTop + hero.offsetHeight, over = hero.offsetHeight - (hero.firstChild ? hero.firstChild.offsetTop - hero.offsetTop : 0), top = hero.offsetTop;
@@ -175,16 +181,16 @@ function bmDraw(top, under) {
     swipe: function (d) { var n = S.plans.length; ui.planTab = (Math.min(ui.planTab, n - 1) + d + n) % n; render(); }
   })) return;   // no WebGL on this phone: the page works without the picture
   var s = bmState(), P = s.pal, calm = !S.settings.motion || !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
-  Stage3D.still(calm); Stage3D.label(s.label);
+  Stage3D.dark(bmDark(), s.mode === 'tower' ? '#8E96A8' : P.c); Stage3D.still(calm); Stage3D.label(s.label);
   var word = s.word && s.mode !== 'body' ? bm.word.offsetHeight * (s.mode === 'gear' ? (s.gear && /cable|machine|bodyweight/.test(s.gear.kind) ? 0.8 : 0.5) : s.mode === 'tower' ? 0.55 : 0.3) : 0;
   Stage3D.size(window.innerWidth, bm.h + 56, top + word, s.mode === 'body' ? under + 10 : s.mode === 'gear' ? under + 28 : under + 8);
   if (s.mode === 'body') {
     if (!Stage3D.hasFigure()) { if (!Atlas.source) return; Stage3D.figure(Atlas.source()); }
     var g = s.mus ? { main: [s.mus], help: [], back: ATLAS_GROUPS[s.mus].side === 'back' } : bmGroups(s.ids);
-    Stage3D.body({ main: g.main, help: g.help, back: g.back, near: s.near && g.main.length > 0, view: s.view + g.back, stay: !!s.mus, colour: P.g });
-  } else if (s.mode === 'gear') { if (s.gear) Stage3D.equipment({ id: s.gear.id, kind: s.gear.kind, kg: s.gear.kg, reps: s.gear.reps, max: s.gear.max, colour: P.g }); }
+    Stage3D.body({ main: g.main, help: g.help, back: g.back, near: s.near && g.main.length > 0, view: s.view + g.back, colour: P.c });
+  } else if (s.mode === 'gear') { if (s.gear) Stage3D.equipment({ id: s.gear.id, kind: s.gear.kind, kg: s.gear.kg, reps: s.gear.reps, max: s.gear.max, colour: P.c }); }
   else if (s.mode === 'tower') Stage3D.weeks({ cols: s.weeks.cols.map(function (c) { return { discs: c.discs }; }), sel: s.weeks.sel, colour: P.g });
-  else if (s.mode === 'plans') Stage3D.plans({ items: S.plans.map(function (p) { return { top: L('PLAN ', 'PLANO ') + p.id, bottom: bmName(p.name).toUpperCase().slice(0, 14), colour: bmPal(p).g }; }), sel: s.sel, colour: P.g });
+  else if (s.mode === 'plans') Stage3D.plans({ items: S.plans.map(function (p) { return { top: L('PLAN ', 'PLANO ') + p.id, bottom: bmName(p.name).toUpperCase().slice(0, 14), colour: bmPal(p).c }; }), sel: s.sel, colour: P.g });
   bmScroll();
 }
 /* Three.js first; the 5 MB figure only for the pages that show it. */

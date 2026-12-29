@@ -597,7 +597,7 @@ function vSettings() {
   if (st.skin === 'haiku') b += hkPicker();
   b += '<button class="btn2" data-act="winArrange">' + L('Arrange windows', 'Organizar janelas') + '</button>';
   b += '<div class="row"><span class="grow"><b>Animations</b><br><span class="small muted">Pops, the 3D model spin and other motion.</span></span><button class="btn2 ' + (st.motion ? 'on' : '') + '" role="switch" aria-checked="' + st.motion + '" data-act="motion">' + (st.motion ? 'ON' : 'OFF') + '</button></div>' +
-    (st.skin === 'kinetic' || st.skin === 'bumper' ? '<div class="row"><span class="grow"><b>' + (st.skin === 'bumper' ? L('3D stage', 'Palco 3D') : '3D muscle model') + '</b><br><span class="small muted">Turn off for the smoothest scrolling on slower phones.<br>Model: “Male Body Muscular System – Anatomy Study” by Ruslan Gadzhiev, CC BY 4.0.</span></span><button class="btn2 ' + (st.atlas !== false ? 'on' : '') + '" role="switch" aria-checked="' + (st.atlas !== false) + '" data-act="atlasToggle">' + (st.atlas !== false ? 'ON' : 'OFF') + '</button></div>' : '') + (st.skin === 'kinetic' ? '<div class="row"><span class="grow"><b>OLED black</b><br><span class="small muted">Pure black for OLED screens. Also on the moon button on Today.</span></span><button class="btn2 ' + (st.oled ? 'on' : '') + '" role="switch" aria-checked="' + !!st.oled + '" data-act="oled">' + (st.oled ? 'ON' : 'OFF') + '</button></div>' : ''); w.push([cur, b]);
+    (st.skin === 'kinetic' || st.skin === 'bumper' ? '<div class="row"><span class="grow"><b>' + (st.skin === 'bumper' ? L('3D stage', 'Palco 3D') : '3D muscle model') + '</b><br><span class="small muted">Turn off for the smoothest scrolling on slower phones.<br>Model: “Male Body Muscular System – Anatomy Study” by Ruslan Gadzhiev, CC BY 4.0.</span></span><button class="btn2 ' + (st.atlas !== false ? 'on' : '') + '" role="switch" aria-checked="' + (st.atlas !== false) + '" data-act="atlasToggle">' + (st.atlas !== false ? 'ON' : 'OFF') + '</button></div>' : '') + (st.skin === 'kinetic' || st.skin === 'bumper' ? '<div class="row"><span class="grow"><b>OLED black</b><br><span class="small muted">Pure black for OLED screens. Also on the moon button on Today.</span></span><button class="btn2 ' + (st.oled ? 'on' : '') + '" role="switch" aria-checked="' + !!st.oled + '" data-act="oled">' + (st.oled ? 'ON' : 'OFF') + '</button></div>' : ''); w.push([cur, b]);
   cur = 'training'; b = '';
   b += stepper('Workouts per week', 'perWeek', st.perWeek, '');
   b += stepper('Rest, big lifts', 'restCompound', st.restCompound, 's');
@@ -890,7 +890,7 @@ function render() {
   document.body.classList.toggle('still', !S.settings.motion);
   if (skin() === 'gold') document.body.setAttribute('data-gold', goldSet()); else document.body.removeAttribute('data-gold');
   if (skin() === 'haiku') document.body.setAttribute('data-haiku', hkSet()); else document.body.removeAttribute('data-haiku');
-  document.body.classList.toggle('oled', skin() === 'kinetic' && !!S.settings.oled);
+  document.body.classList.toggle('oled', (skin() === 'kinetic' || skin() === 'bumper') && !!S.settings.oled);
   var v = {
     today: vToday, workout: vWorkout, stats: vStats, volume: vVolume, plans: vPlans, library: vLibrary, settings: vSettings,
     ex: function () { return vExercise(route[1]); }, how: function () { return vHowTo(route[1]); }
